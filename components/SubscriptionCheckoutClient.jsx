@@ -305,7 +305,7 @@ export default function SubscriptionCheckoutClient({
             </button>
               </>
             ) : (
-              <PayPalUnavailableButton className="rounded-full py-3" />
+              <PayPalUnavailableButton className="rounded-full py-3.5" />
             )}
 
             <p className="mt-4 text-center text-xs leading-5 text-black/45">
