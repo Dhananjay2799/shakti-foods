@@ -14,6 +14,7 @@ import {
   PayPalScriptProvider
 } from "@paypal/react-paypal-js";
 import { isPayPalCheckoutVisible } from "@/lib/paypal-availability";
+import PayPalUnavailableButton from "@/components/PayPalUnavailableButton";
 
 import { useCart } from "@/components/CartProvider";
 
@@ -1398,19 +1399,7 @@ export default function CheckoutPageContent({
                         />
                       </PayPalScriptProvider>
                     ) : (
-                      <button
-                        type="button"
-                        disabled
-                        aria-label="PayPal payments coming soon"
-                        className="w-full cursor-not-allowed rounded-xl bg-[#FFC439] px-6 py-2.5 text-center text-[#003087] opacity-85"
-                      >
-                        <span className="block text-xl font-extrabold italic">
-                          PayPal
-                        </span>
-                        <span className="block text-xs font-semibold not-italic">
-                          Coming soon. Please pay by card.
-                        </span>
-                      </button>
+                      <PayPalUnavailableButton />
                     )}
                   </div>
 
