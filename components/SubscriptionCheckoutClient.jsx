@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { formatPrice } from "@/lib/data";
 import { isPayPalCheckoutVisible } from "@/lib/paypal-availability";
+import PayPalUnavailableButton from "@/components/PayPalUnavailableButton";
 
 export default function SubscriptionCheckoutClient({
   prepared
@@ -274,9 +275,6 @@ export default function SubscriptionCheckoutClient({
                   )}`}
             </button>
 
-            {/* Hidden on the live site until live PayPal is switched on. */}
-            {isPayPalCheckoutVisible() ? (
-              <>
             <div className="my-4 flex items-center gap-3">
               <div className="h-px flex-1 bg-black/10" />
 
@@ -287,6 +285,9 @@ export default function SubscriptionCheckoutClient({
               <div className="h-px flex-1 bg-black/10" />
             </div>
 
+            {/* While live PayPal is switched off: shown, not clickable. */}
+            {isPayPalCheckoutVisible() ? (
+              <>
             <button
               type="button"
               disabled={isLoading}
@@ -303,7 +304,9 @@ export default function SubscriptionCheckoutClient({
                 : "PayPal"}
             </button>
               </>
-            ) : null}
+            ) : (
+              <PayPalUnavailableButton className="rounded-full py-3.5" />
+            )}
 
             <p className="mt-4 text-center text-xs leading-5 text-black/45">
               This is a recurring purchase.

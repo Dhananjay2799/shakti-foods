@@ -11,6 +11,7 @@ import AdjustAmountPanel, { useCheckoutAdjustment } from "@/components/AdjustAmo
 import { formatPrice } from "@/lib/data";
 import { commerce, shippingRateLines } from "@/lib/commerce";
 import { isPayPalCheckoutVisible } from "@/lib/paypal-availability";
+import PayPalUnavailableButton from "@/components/PayPalUnavailableButton";
 import { trackEvent, trackPurchaseOnce } from "@/lib/analytics";
 import {
   CUSTOM_PAYMENT_NOTE_MAX_LENGTH,
@@ -638,7 +639,11 @@ export default function CustomPaymentPageContent({ storefront = "shakti_foods" }
             />
           </PayPalScriptProvider>
         </div>
-      ) : null}
+      ) : isEcoware ? null : (
+        <div className="mt-2">
+          <PayPalUnavailableButton className="rounded-lg py-2" />
+        </div>
+      )}
 
       {isEcoware ? null : (
         <p className="mt-2 flex items-center justify-center gap-1.5 text-xs leading-5 text-neutral-600">
