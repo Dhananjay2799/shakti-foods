@@ -12,6 +12,8 @@ import { formatPrice } from "@/lib/data";
 import { commerce, shippingRateLines } from "@/lib/commerce";
 import { isPayPalCheckoutVisible } from "@/lib/paypal-availability";
 import PayPalUnavailableButton from "@/components/PayPalUnavailableButton";
+import ZelleButton from "@/components/ZelleButton";
+import { isZelleConfigured } from "@/lib/zelle";
 import { trackEvent, trackPurchaseOnce } from "@/lib/analytics";
 import {
   CUSTOM_PAYMENT_NOTE_MAX_LENGTH,
@@ -47,6 +49,8 @@ export default function CustomPaymentPageContent({ storefront = "shakti_foods" }
   const brandName = isEcoware ? "Simpli Ecoware" : "Shakti Foods";
   // Same rule as the cart checkout (see CheckoutPageContent).
   const showPayPal = !isEcoware && isPayPalCheckoutVisible();
+  // Zelle: details pop-up only (components/ZelleButton.jsx, lib/zelle.js).
+  const showZelle = !isEcoware && isZelleConfigured();
   // Shakti Foods charges no sales tax; only Ecoware offers "Add sales tax".
   const taxOption = customPaymentAllowsTax(storefront);
 
@@ -601,8 +605,9 @@ export default function CustomPaymentPageContent({ storefront = "shakti_foods" }
         {cardLoading ? "Opening secure payment..." : amountError ? "Pay with Card" : `Pay ${totalLabel} with Card`}
       </button>
 
-      {showPayPal ? (
-        <div className="mt-2">
+      {showPayPal || !isEcoware ? (
+        <div className={`mt-2 grid gap-2 ${showZelle && !showPayPal ? "grid-cols-2" : ""}`}>
+          {showPayPal ? (
           <PayPalScriptProvider
             options={{
               clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || "",
@@ -638,12 +643,20 @@ export default function CustomPaymentPageContent({ storefront = "shakti_foods" }
               }}
             />
           </PayPalScriptProvider>
+          ) : (
+            <PayPalUnavailableButton className="rounded-lg py-2" />
+          )}
+
+          {showZelle ? (
+            <ZelleButton
+              className="rounded-lg py-2"
+              amountCents={totalCents}
+              orderLines={[`Custom payment${note.trim() ? `: ${note.trim()}` : ""}`]}
+              details={{ Name: customer.name, Phone: customer.phone, Email: customer.email }}
+            />
+          ) : null}
         </div>
-      ) : isEcoware ? null : (
-        <div className="mt-2">
-          <PayPalUnavailableButton className="rounded-lg py-2" />
-        </div>
-      )}
+      ) : null}
 
       {isEcoware ? null : (
         <p className="mt-2 flex items-center justify-center gap-1.5 text-xs leading-5 text-neutral-600">
