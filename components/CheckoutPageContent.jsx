@@ -15,6 +15,8 @@ import {
 } from "@paypal/react-paypal-js";
 import { isPayPalCheckoutVisible } from "@/lib/paypal-availability";
 import PayPalUnavailableButton from "@/components/PayPalUnavailableButton";
+import ZelleButton from "@/components/ZelleButton";
+import { isZelleConfigured } from "@/lib/zelle";
 
 import { useCart } from "@/components/CartProvider";
 
@@ -60,6 +62,10 @@ export default function CheckoutPageContent({
   // PayPal Live launches for Shakti Foods only; preserve Ecoware checkout.
   const showPayPal =
     !isEcoware && isPayPalCheckoutVisible();
+
+  // Zelle: details pop-up only (components/ZelleButton.jsx, lib/zelle.js).
+  const showZelle =
+    !isEcoware && isZelleConfigured();
 
   const productsHref =
     isEcoware
@@ -1344,7 +1350,11 @@ export default function CheckoutPageContent({
                         : "Calculating price..."}
                   </button>
 
-                  <div className="mt-3">
+                  <div
+                    className={`mt-3 grid gap-3 ${
+                      showZelle && !showPayPal ? "grid-cols-2" : ""
+                    }`}
+                  >
                     {showPayPal ? (
                       <PayPalScriptProvider
                         options={{
@@ -1401,6 +1411,33 @@ export default function CheckoutPageContent({
                     ) : (
                       <PayPalUnavailableButton />
                     )}
+
+                    {showZelle ? (
+                      <ZelleButton
+                        amountCents={
+                          pricingReady
+                            ? Math.round(estimate.total * 100)
+                            : 0
+                        }
+                        disabled={!pricingReady || items.length === 0}
+                        orderLines={items.map(
+                          (item) => `${item.quantity} × ${item.name}`
+                        )}
+                        details={{
+                          Delivery:
+                            deliveryMethod === DELIVERY_PICKUP
+                              ? `Local pickup (${PICKUP_LOCATION})`
+                              : "Ship to my address",
+                          Name: customerDetails.name,
+                          Phone: customerDetails.phone,
+                          Email: customerDetails.email,
+                          Address:
+                            deliveryMethod === DELIVERY_PICKUP
+                              ? ""
+                              : customerDetails.shippingAddress
+                        }}
+                      />
+                    ) : null}
                   </div>
 
                   <div className="mt-4 text-center">
