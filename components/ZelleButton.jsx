@@ -97,9 +97,14 @@ export default function ZelleButton({
         onClick={openDetails}
         disabled={disabled}
         aria-haspopup="dialog"
-        className={`block w-full bg-[#6D1ED4] px-6 text-center text-xl font-extrabold leading-7 tracking-tight text-white transition hover:bg-[#5A17B3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6D1ED4] disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+        aria-label="Pay with Zelle"
+        className={`block w-full bg-[#6D1ED4] px-6 transition hover:bg-[#5A17B3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6D1ED4] disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
       >
-        Zelle
+        {/* Official Zelle logo (from the bank's Zelle QR PDF), white version. */}
+        <span className="flex h-7 items-center justify-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/zelle-logo-white.png" alt="" width={59} height={24} className="h-6 w-auto" />
+        </span>
       </button>
 
       <dialog
