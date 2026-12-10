@@ -113,7 +113,12 @@ export async function middleware(request) {
     "/admin",
     "/auth",
     "/_next",
+    // Files in public/ (keep in sync with its folders): on the Ecoware
+    // website these must not become /ecoware/... (that's a 404).
     "/images",
+    "/icons",
+    "/videos",
+    "/nature",
   ];
 
   const isSharedRoute = sharedPrefixes.some(
