@@ -191,7 +191,9 @@ export default function CartPageContent({
   if (items.length === 0) {
     return (
       <main className="min-h-[70vh] bg-white text-black">
-        <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 md:py-20 lg:px-12">
+        {/* Top space clears the floating header bar (74 px tall on phones,
+            70 px on desktop), so the box's top border always shows. */}
+        <section className="mx-auto max-w-7xl px-5 pb-14 pt-24 sm:px-8 md:pb-20 md:pt-28 lg:px-12">
           <div className="mx-auto max-w-xl rounded-[2rem] border border-black/10 bg-white px-6 py-14 text-center sm:px-10">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#f1eee5]">
               <ShoppingBag

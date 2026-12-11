@@ -70,7 +70,7 @@ function EcowareBrand({ footer = false }) {
         className={`relative shrink-0 ${
           footer
             ? "h-[74px] w-[74px] sm:h-[82px] sm:w-[82px]"
-            : "h-12 w-12 sm:h-14 sm:w-14"
+            : "h-9 w-9 sm:h-10 sm:w-10 lg:h-[42px] lg:w-[42px]"
         }`}
       >
         <Image
@@ -89,7 +89,7 @@ function EcowareBrand({ footer = false }) {
           className={`whitespace-nowrap font-black leading-none tracking-[-0.045em] text-black ${
             footer
               ? "text-[20px] sm:text-[24px]"
-              : "text-[16px] min-[390px]:text-[18px] sm:text-[22px]"
+              : "text-[15px] min-[390px]:text-[16px] sm:text-[18px]"
           }`}
         >
           <span>SIMPLI </span>
@@ -107,7 +107,7 @@ function EcowareBrand({ footer = false }) {
           className={`mt-1 whitespace-nowrap font-semibold italic leading-none text-[#27802f] ${
             footer
               ? "text-[12px] sm:text-[14px]"
-              : "text-[9px] min-[390px]:text-[10px] sm:text-[12px]"
+              : "text-[9px] sm:text-[10px]"
           }`}
         >
           Good for Earth, Good for You
@@ -144,44 +144,46 @@ export default function EcowareLayout({ children }) {
         ================================================= */}
 
         <header className="absolute left-0 right-0 top-0 z-50">
-          <div className="mx-auto max-w-[1536px] px-4 pt-5 sm:px-8 sm:pt-6 lg:px-12 lg:pt-7">
-            <div className="flex min-h-[76px] items-center justify-between rounded-full border border-white/70 bg-white/95 px-4 py-3 shadow-[0_18px_55px_rgba(0,0,0,0.10)] backdrop-blur-xl sm:px-5 lg:min-h-[82px] lg:px-7">
+          {/* Same size, corners, border and shadow as the Shakti Foods bar
+              (components/Navbar.jsx). */}
+          <div className="px-3 pt-2.5 sm:px-4 sm:pt-3 lg:px-8 lg:pt-4">
+            <div className="mx-auto flex h-[64px] w-full max-w-[920px] items-center justify-between rounded-[24px] border border-white/80 bg-white/[0.96] px-4 shadow-[0_10px_30px_rgba(38,24,18,0.14)] backdrop-blur-xl sm:h-[66px] sm:px-5 lg:h-[54px] lg:rounded-[22px] lg:px-4">
               {/* Brand */}
               <EcowareBrand />
 
               {/* Desktop Navigation */}
-              <nav className="hidden items-center gap-1 lg:flex">
+              <nav className="hidden items-center gap-0.5 lg:flex">
                 <Link
                   href="/ecoware"
-                  className="rounded-full px-5 py-3 text-sm font-bold transition hover:bg-black/5"
+                  className="rounded-full px-3 py-2 text-[13px] font-bold transition hover:bg-black/5"
                 >
                   Home
                 </Link>
 
                 <Link
                   href="/ecoware/products"
-                  className="rounded-full px-5 py-3 text-sm font-bold transition hover:bg-black/5"
+                  className="rounded-full px-3 py-2 text-[13px] font-bold transition hover:bg-black/5"
                 >
                   Products
                 </Link>
 
                 <Link
                   href="/ecoware/sustainability"
-                  className="rounded-full px-5 py-3 text-sm font-bold transition hover:bg-black/5"
+                  className="rounded-full px-3 py-2 text-[13px] font-bold transition hover:bg-black/5"
                 >
                   Sustainability
                 </Link>
 
                 <Link
                   href="/ecoware#wholesale"
-                  className="rounded-full px-5 py-3 text-sm font-bold transition hover:bg-black/5"
+                  className="rounded-full px-3 py-2 text-[13px] font-bold transition hover:bg-black/5"
                 >
                   Wholesale
                 </Link>
 
                 <Link
                   href="/ecoware/about"
-                  className="rounded-full px-5 py-3 text-sm font-bold transition hover:bg-black/5"
+                  className="rounded-full px-3 py-2 text-[13px] font-bold transition hover:bg-black/5"
                 >
                   About
                 </Link>
@@ -189,23 +191,23 @@ export default function EcowareLayout({ children }) {
                 <a
                   href="https://shaktifoodsus.com"
                   className="
-                    ml-2
+                    ml-1
                     flex
                     items-center
-                    gap-2
+                    gap-1.5
                     rounded-full
                     border
                     border-black
-                    px-4
-                    py-2
-                    text-sm
+                    px-3
+                    py-1
+                    text-[13px]
                     font-bold
                     transition
                     hover:bg-black
                     hover:text-white
                   "
                 >
-                  <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full bg-white">
+                  <span className="relative h-6 w-6 shrink-0 overflow-hidden rounded-full bg-white">
                     <Image
                       src="/images/logo-shakti.png"
                       alt=""
