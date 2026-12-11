@@ -73,7 +73,7 @@ export default function EcowareContactPage() {
     },
     {
       title: "Order help",
-      text: "Shipping, delivery times, returns and damaged items.",
+      text: "Shipping, delivery times, payments and other questions.",
       href: "/ecoware/faq",
       Icon: LifeBuoy
     },

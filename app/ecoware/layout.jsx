@@ -4,7 +4,7 @@ import Link from "next/link";
 import EcowareCartButton from "@/components/ecoware/EcowareCartButton";
 import EcowareMobileMenu from "@/components/ecoware/EcowareMobileMenu";
 import { CartProvider } from "@/components/CartProvider";
-import { POLICY_NAV } from "@/lib/policy-nav";
+import { policyNavFor } from "@/lib/policy-nav";
 import { commerce } from "@/lib/commerce";
 import { PICKUP_LOCATION } from "@/lib/delivery";
 import { getEcowareContact } from "@/lib/ecoware-contact";
@@ -373,7 +373,7 @@ export default function EcowareLayout({ children }) {
                 <h3 className="text-lg font-black">Help</h3>
 
                 <div className="mt-6 flex flex-col items-start gap-4 text-[16px] text-black/65">
-                  {POLICY_NAV.map((item) => (
+                  {policyNavFor("ecoware").map((item) => (
                     <Link
                       key={item.id}
                       href={`/ecoware/${item.id}`}

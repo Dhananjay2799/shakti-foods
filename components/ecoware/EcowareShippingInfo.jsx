@@ -2,6 +2,7 @@ import Link from "next/link";
 import { RotateCcw, Store, Truck } from "lucide-react";
 import { commerce } from "@/lib/commerce";
 import { PICKUP_LOCATION } from "@/lib/delivery";
+import { ECOWARE_SHOW_RETURNS } from "@/lib/policy-nav";
 import { RETURN_DAYS, SHIP_WITHIN_BUSINESS_DAYS } from "@/lib/store-policies";
 
 /*
@@ -47,7 +48,8 @@ export default function EcowareShippingInfo() {
       href: null,
       label: null
     },
-    {
+    // Returns row only while the return policy is shown (lib/policy-nav.js).
+    ECOWARE_SHOW_RETURNS && {
       Icon: RotateCcw,
       text: (
         <>
@@ -58,11 +60,11 @@ export default function EcowareShippingInfo() {
       href: "/ecoware/returns",
       label: "Returns policy"
     }
-  ];
+  ].filter(Boolean);
 
   return (
     <ul
-      aria-label="Shipping, pickup and returns"
+      aria-label={ECOWARE_SHOW_RETURNS ? "Shipping, pickup and returns" : "Shipping and pickup"}
       className="mt-4 divide-y divide-black/[0.07] rounded-[18px] border border-black/[0.08] bg-white/70 px-4"
     >
       {rows.map(({ Icon, text, href, label }) => (
