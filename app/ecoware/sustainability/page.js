@@ -147,10 +147,10 @@ export default async function SustainabilityPage() {
     performance?.content?.items || [];
 
   return (
-    <main className="bg-brand-radial pt-24 text-black md:pt-28">
+    <main className="bg-brand-radial pt-[100px] sm:pt-[112px] lg:pt-[110px] text-black">
 
       {/* HERO */}
-      <section className="section-pad py-16 md:py-24">
+      <section className="section-pad pb-14 md:pb-16">
         <div className="container-brand">
           <div className="overflow-hidden rounded-[2rem] bg-white p-7 shadow-soft md:rounded-[3rem] md:p-12 lg:p-16">
             <div className="grid gap-10 lg:grid-cols-[1.2fr_.8fr] lg:items-center">
@@ -238,7 +238,7 @@ export default async function SustainabilityPage() {
 
       {/* MATERIAL */}
       {material ? (
-        <section className="section-pad pb-16 md:pb-24">
+        <section className="section-pad pb-14 md:pb-16">
           <div className="container-brand">
 
             <div className="max-w-3xl">
@@ -286,7 +286,7 @@ export default async function SustainabilityPage() {
 
       {/* PERFORMANCE */}
       {performance ? (
-        <section className="section-pad bg-white/45 py-16 md:py-24">
+        <section className="section-pad bg-white/45 py-14 md:py-16">
           <div className="container-brand">
 
             <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
@@ -338,7 +338,7 @@ export default async function SustainabilityPage() {
 
       {/* DISPOSAL */}
       {disposal ? (
-        <section className="section-pad py-16 md:py-24">
+        <section className="section-pad py-14 md:py-16">
           <div className="container-brand">
 
             <div className="rounded-[2rem] bg-green-950 p-7 text-white shadow-soft md:rounded-[3rem] md:p-12">
@@ -376,7 +376,7 @@ export default async function SustainabilityPage() {
       {/* CERTIFICATIONS */}
       <section
         id="certifications"
-        className="section-pad bg-white/45 py-16 md:py-24"
+        className="section-pad bg-white/45 py-14 md:py-16"
       >
         <div className="container-brand">
 
@@ -608,7 +608,7 @@ export default async function SustainabilityPage() {
       </section>
 
       {/* CTA */}
-      <section className="section-pad py-16 md:py-24">
+      <section className="section-pad py-14 md:py-16">
         <div className="container-brand">
           <div className="rounded-[2rem] bg-black p-8 text-white md:rounded-[3rem] md:p-12">
 

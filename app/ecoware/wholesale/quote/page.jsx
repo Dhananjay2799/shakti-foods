@@ -15,8 +15,8 @@ export default async function EcowareWholesalePage() {
   const wholesaleProducts = await getWholesaleProductOptions("ecoware");
 
   return (
-    <main className="min-h-screen bg-[#f8f5ed] pt-[132px] text-[#182114]">
-      <section className="px-5 py-12 sm:px-8 sm:py-16 md:py-20">
+    <main className="min-h-screen bg-[#f8f5ed] pt-[100px] sm:pt-[112px] lg:pt-[110px] text-[#182114]">
+      <section className="px-5 pb-12 sm:px-8 sm:pb-16 md:pb-20">
         <div className="mx-auto max-w-[1280px]">
           <div className="grid gap-10 lg:grid-cols-[1fr_520px] lg:gap-16">
             <div className="pt-4">

@@ -71,13 +71,13 @@ export default async function EcowareProductsPage({ searchParams }) {
             max-w-[1440px]
             px-5
             pb-10
-            pt-[132px]
+            pt-[100px]
             sm:px-8
             sm:pb-12
-            sm:pt-[140px]
+            sm:pt-[112px]
             lg:px-12
             lg:pb-14
-            lg:pt-[150px]
+            lg:pt-[110px]
           "
         >
           <p

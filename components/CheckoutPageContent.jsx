@@ -946,11 +946,11 @@ export default function CheckoutPageContent({
     <main
       className={`text-black ${
         isEcoware
-          ? "bg-brand-radial pt-36 sm:pt-40 lg:pt-44"
+          ? "bg-brand-radial pt-[100px] sm:pt-[112px] lg:pt-[110px]"
           : "bg-white pt-24 md:pt-28"
       }`}
     >
-      <section className="section-pad py-8 md:py-10">
+      <section className={`section-pad pb-8 md:pb-10 ${isEcoware ? "" : "pt-8 md:pt-10"}`}>
         <div className="container-brand">
           <h1 className="font-display text-[2rem] font-bold leading-tight text-black sm:text-4xl md:text-5xl">
             Secure Checkout

@@ -64,7 +64,7 @@ export default async function EcowareSampleRequestsPage({ searchParams }) {
 
   return (
     <main className="min-h-screen bg-[#faf8f2] text-black">
-      <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-[126px] sm:px-8 sm:pt-[138px] lg:px-12 lg:pb-24 lg:pt-[146px]">
+      <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-[96px] sm:px-8 sm:pt-[104px] lg:px-12 lg:pb-24 lg:pt-[88px]">
         <div className="flex items-center gap-2 text-[11px] font-medium text-black/45 sm:text-xs">
           <Link href="/ecoware" className="transition hover:text-black">
             Home

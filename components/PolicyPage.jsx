@@ -23,7 +23,7 @@ const THEMES = {
     accentBg: "bg-[#27802f]",
     paper: "bg-[#f8f6ef]",
     heading: "font-black tracking-[-0.04em]",
-    top: "pt-[132px] sm:pt-[140px] lg:pt-[160px]"
+    top: "pt-[100px] sm:pt-[112px] lg:pt-[110px]"
   }
 };
 

@@ -332,8 +332,17 @@ export default function CheckoutSuccessClient({
     );
 
   return (
-    <main className="min-h-[100svh] bg-white pt-24 text-black md:pt-28">
-      <section className="section-pad py-14 md:py-24">
+    <main
+      className={`min-h-[100svh] bg-white text-black ${
+        storefront === "ecoware" ? "pt-[100px] sm:pt-[112px] lg:pt-[110px]" : "pt-24 md:pt-28"
+      }`}
+    >
+      {/* Ecoware: content starts right under the floating header bar. */}
+      <section
+        className={`section-pad pb-14 md:pb-24 ${
+          storefront === "ecoware" ? "" : "pt-14 md:pt-24"
+        }`}
+      >
         <div className="container-brand">
           <div className="max-w-3xl rounded-[2rem] bg-white p-6 shadow-lift md:p-10">
             <div className="text-sm font-bold uppercase tracking-[.22em] text-black">
