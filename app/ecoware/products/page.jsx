@@ -279,7 +279,7 @@ export default async function EcowareProductsPage({ searchParams }) {
                       className="
                         relative
                         flex
-                        aspect-square
+                        aspect-[4/5]
                         w-full
                         items-center
                         justify-center
