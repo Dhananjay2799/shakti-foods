@@ -17,7 +17,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { useCart } from "@/components/CartProvider";
 import { formatPrice } from "@/lib/data";
-import { getCheckoutEstimate, shippingRateLines } from "@/lib/commerce";
+import { commerce, getCheckoutEstimate, shippingRateLines } from "@/lib/commerce";
 import { PICKUP_LOCATION } from "@/lib/delivery";
 
 export default function CartPageContent({
@@ -588,6 +588,50 @@ export default function CartPageContent({
                 <p className="text-right text-xs text-black/50">
                   Or choose free local pickup ({PICKUP_LOCATION}) at checkout.
                 </p>
+
+                {/* Simpli Ecoware: how far the order is from free shipping
+                    (same threshold as the checkout, lib/commerce.js). */}
+                {isEcoware && pricingReady && pricing ? (
+                  (() => {
+                    const freeAboveCents = commerce.shipping.freeAboveCents;
+                    const subtotalCents = Number(pricing.subtotalCents || 0);
+                    const qualifies = subtotalCents > freeAboveCents;
+                    const neededCents = freeAboveCents - subtotalCents + 1;
+                    const percent = Math.min(100, Math.max(4, (subtotalCents / freeAboveCents) * 100));
+
+                    return (
+                      <div className="mt-1 rounded-2xl bg-[#eef3e2] px-4 py-3">
+                        <p className="text-[13px] font-semibold leading-5 text-[#1f4d2b]">
+                          {qualifies
+                            ? "Your order ships free."
+                            : `Add ${formatPrice(neededCents / 100)} more for free shipping.`}
+                        </p>
+                        <div
+                          className="mt-2 h-1.5 overflow-hidden rounded-full bg-white"
+                          role="progressbar"
+                          aria-label="Progress to free shipping"
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={Math.round(qualifies ? 100 : percent)}
+                        >
+                          <div
+                            className="h-full rounded-full bg-[#4c9a2a] transition-[width] duration-500"
+                            style={{ width: `${qualifies ? 100 : percent}%` }}
+                          />
+                        </div>
+                        {!qualifies ? (
+                          <p className="mt-1.5 text-[11px] text-[#1f4d2b]/70">
+                            Free shipping on orders over{" "}
+                            {freeAboveCents % 100 === 0
+                              ? `$${freeAboveCents / 100}`
+                              : formatPrice(freeAboveCents / 100)}
+                            .
+                          </p>
+                        ) : null}
+                      </div>
+                    );
+                  })()
+                ) : null}
 
               </div>
 

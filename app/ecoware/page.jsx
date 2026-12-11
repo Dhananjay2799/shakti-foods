@@ -4,6 +4,7 @@ import {
   getStorefrontProducts,
   PUBLIC_STOREFRONTS
 } from "@/lib/storefront-products";
+import { displayTitle, packSummary } from "@/lib/ecoware-product-text";
 
 // Its own title: as the root page of this folder it would otherwise get the
 // Shakti Foods title template ("Simpli Ecoware | Shakti Foods").
@@ -172,7 +173,7 @@ export default async function EcowareHomePage() {
           lg:min-h-[760px]
         "
         style={{
-          backgroundImage: "url('/images/ecoware-hero.jpg')"
+          backgroundImage: "url('/images/ecoware/home-hero.jpg')"
         }}
       >
         {/* Dark overlay for readability */}
@@ -369,7 +370,7 @@ export default async function EcowareHomePage() {
           bg-no-repeat
         "
         style={{
-          backgroundImage: "url('/images/ecoware-products-bg.jpg')"
+          backgroundImage: "url('/images/ecoware/home-products-bg.jpg')"
         }}
       >
         {/* Dark overlay — keeps second background visible */}
@@ -624,8 +625,15 @@ export default async function EcowareHomePage() {
                           sm:text-[17px]
                         "
                       >
-                        {product.title}
+                        {displayTitle(product.title)}
                       </h3>
+
+                      {/* Pack size and price per piece */}
+                      {packSummary(product, product.unitPrice ?? product.price) ? (
+                        <p className="mt-2 text-[12px] font-semibold text-black/55">
+                          {packSummary(product, product.unitPrice ?? product.price)}
+                        </p>
+                      ) : null}
 
                       <div
                         className="

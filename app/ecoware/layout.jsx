@@ -5,6 +5,8 @@ import EcowareCartButton from "@/components/ecoware/EcowareCartButton";
 import EcowareMobileMenu from "@/components/ecoware/EcowareMobileMenu";
 import { CartProvider } from "@/components/CartProvider";
 import { POLICY_NAV } from "@/lib/policy-nav";
+import { commerce } from "@/lib/commerce";
+import { PICKUP_LOCATION } from "@/lib/delivery";
 
 export const metadata = {
   title: {
@@ -130,9 +132,34 @@ function EcowareBrand({ footer = false }) {
 export default function EcowareLayout({ children }) {
   const year = new Date().getFullYear();
 
+  // Free-shipping bar: same threshold as the cart and checkout.
+  const freeShippingAbove = `$${Math.round(commerce.shipping.freeAboveCents / 100)}`;
+  const pickupCity = PICKUP_LOCATION.split(",")[0];
+
   return (
     <CartProvider>
       <div className="min-h-screen bg-[#f8f6ef] text-black">
+        {/* =================================================
+            FREE-SHIPPING BAR
+            In the page flow above the header; the header and the page
+            below sit in one box, so every page's spacing under the
+            header stays the same.
+        ================================================= */}
+
+        <Link
+          href="/ecoware/shipping"
+          className="flex h-8 items-center justify-center gap-2 bg-[#1f4d2b] px-4 text-center text-[12px] font-semibold text-white transition hover:bg-[#173a20] sm:text-[13px]"
+        >
+          <span>Free shipping on orders over {freeShippingAbove}</span>
+          <span aria-hidden="true" className="hidden text-white/50 sm:inline">
+            ·
+          </span>
+          <span className="hidden text-white/85 sm:inline">
+            Free local pickup in {pickupCity}
+          </span>
+        </Link>
+
+        <div className="relative">
         {/* =================================================
             HEADER
 
@@ -238,6 +265,7 @@ export default function EcowareLayout({ children }) {
         ================================================= */}
 
         <main>{children}</main>
+        </div>
 
         {/* =================================================
             FOOTER

@@ -6,7 +6,7 @@ import { getWholesaleProductOptions } from "@/lib/storefront-products";
 export const revalidate = 600;
 
 export const metadata = {
-  title: "Wholesale | Simpli Ecoware",
+  title: "Wholesale",
   description:
     "Request wholesale pricing for Simpli Ecoware sustainable foodservice products, restaurant supply, catering, hospitality and distribution."
 };

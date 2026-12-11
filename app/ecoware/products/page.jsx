@@ -5,6 +5,7 @@ import {
   getStorefrontCategories,
   PUBLIC_STOREFRONTS
 } from "@/lib/storefront-products";
+import { displayTitle, packSummary } from "@/lib/ecoware-product-text";
 
 /* =====================================================
    PRICE
@@ -49,9 +50,13 @@ export default async function EcowareProductsPage({ searchParams }) {
     getStorefrontCategories(PUBLIC_STOREFRONTS.ECOWARE)
   ]);
 
+  // Products carry the category's slug (categorySlug) and id (categoryId);
+  // `category` is the display name, e.g. "Eco-Friendly Tableware".
   const visibleProducts = selectedCategory
     ? products.filter(
         (product) =>
+          product.categorySlug === selectedCategory ||
+          product.categoryId === selectedCategory ||
           product.category_slug === selectedCategory ||
           product.category === selectedCategory
       )
@@ -399,18 +404,21 @@ export default async function EcowareProductsPage({ searchParams }) {
                           sm:text-[18px]
                         "
                       >
-                        {product.title}
+                        {displayTitle(product.title)}
                       </h2>
 
+                      {/* Pack size and price per piece, so products can be
+                          compared; the category if the pack size is unknown. */}
                       <p
                         className="
                           mt-2
                           text-[12px]
-                          font-medium
-                          text-black/45
+                          font-semibold
+                          text-black/55
                         "
                       >
-                        {product.category_name ||
+                        {packSummary(product, product.unitPrice ?? product.price) ||
+                          product.category_name ||
                           product.category ||
                           "Eco-Friendly Tableware"}
                       </p>

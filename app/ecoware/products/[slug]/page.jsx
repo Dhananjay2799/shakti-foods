@@ -10,6 +10,8 @@ import { createSupabaseAdmin } from "@/lib/supabase-admin";
 
 import EcowareBuyBox from "@/components/ecoware/EcowareBuyBox";
 import EcowareVolumePricing from "@/components/ecoware/EcowareVolumePricing";
+import EcowareShippingInfo from "@/components/ecoware/EcowareShippingInfo";
+import { displayTitle, packSummary, pieceName, piecesPerPack } from "@/lib/ecoware-product-text";
 
 /*
  * Product sections shared with Shakti Foods product pages. They are rendered
@@ -19,7 +21,6 @@ import ProductSpecificationsPanel from "@/components/ProductSpecificationsPanel"
 import ProductCertificationsPanel from "@/components/ProductCertificationsPanel";
 import ProductReviews from "@/components/ProductReviews";
 import RelatedProducts from "@/components/RelatedProducts";
-import SampleRequestForm from "@/components/SampleRequestForm";
 
 // Stock, reviews and price tiers change often; always render fresh data.
 export const dynamic = "force-dynamic";
@@ -28,10 +29,6 @@ export const dynamic = "force-dynamic";
 const ECOWARE_SECTION_FONT_STYLE = {
   "--font-display": "var(--font-inter), system-ui, sans-serif"
 };
-
-// Lets the shared sample form's multi-column rows shrink to narrower columns.
-const SHRINKABLE_FORM_FIELDS =
-  "[&_input]:w-full [&_input]:min-w-0 [&_label]:min-w-0 [&_select]:min-w-0";
 
 /* =========================================================
    HELPERS
@@ -65,42 +62,6 @@ function getImageUrl(image) {
     ""
   );
 }
-
-/*
- * Product names start with the brand ("Simpli Ecoware 5 CP Meal Tray"); the
- * brand is shown above the title, so the title drops it and spells out
- * "CP" ("5-Compartment Meal Tray"). The breadcrumb keeps the full name.
- */
-function displayTitle(title) {
-  const name = String(title || "")
-    .replace(/^simpli\s+eco\s*ware\s+/i, "")
-    .replace(/\b(\d+)\s*CP\b/i, "$1-Compartment")
-    .trim();
-
-  return name || String(title || "");
-}
-
-/* Pieces per pack from "50 pieces per pack" / "25 PCS" (null if unknown). */
-function piecesPerPack(product) {
-  const match = String(product?.packSize || "").match(/(\d+)\s*(?:pieces|piece|pcs|pc|ct|count)\b/i);
-  const count = match ? Number(match[1]) : NaN;
-
-  return Number.isFinite(count) && count > 0 ? count : null;
-}
-
-/* What one piece is called, from the product name. */
-function pieceName(title) {
-  const name = String(title || "").toLowerCase();
-
-  if (/\btray/.test(name)) return ["tray", "trays"];
-  if (/\bplate/.test(name)) return ["plate", "plates"];
-  if (/\bbowl/.test(name)) return ["bowl", "bowls"];
-  if (/\b(box|container|clamshell)/.test(name)) return ["box", "boxes"];
-  if (/\bcup/.test(name)) return ["cup", "cups"];
-
-  return ["piece", "pieces"];
-}
-
 
 /*
  * Free samples are offered for the tableware range only; the sample request
@@ -434,6 +395,17 @@ export default async function EcowareProductPage({ params }) {
 
   const sampleEligible = isSampleEligible(product);
 
+  // The samples page picks this product when it opens.
+  const sampleHref = `/ecoware/sample-requests?product=${encodeURIComponent(
+    product.slug || product.id || ""
+  )}`;
+
+  // Only verified certifications are shown to shoppers; with none, the
+  // certifications box is left out instead of saying "none published".
+  const hasVerifiedCertifications = (certifications || []).some(
+    (item) => item?.verification_status === "verified"
+  );
+
   const title = displayTitle(product.title);
   const packCount = piecesPerPack(product);
   const unit = pieceName(product.title);
@@ -575,12 +547,14 @@ export default async function EcowareProductPage({ params }) {
                 unit={unit}
               />
 
+              <EcowareShippingInfo />
+
               <EcowareVolumePricing priceTiers={priceTiers} regularUnitPrice={price} />
 
               {/* Sample + wholesale */}
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <Link
-                  href="#samples"
+                  href={sampleEligible ? sampleHref : "#samples"}
                   className="group flex items-center gap-2 whitespace-nowrap rounded-[14px] border border-[#d8e2c4] bg-[#eef3e2] px-3 py-3 text-[12px] font-bold transition hover:shadow-md min-[400px]:text-[13px] sm:gap-2.5 sm:px-4 sm:text-sm"
                 >
                   <LeafIcon className="h-4 w-4 shrink-0 text-[#4d7c2f] sm:h-5 sm:w-5" />
@@ -591,7 +565,7 @@ export default async function EcowareProductPage({ params }) {
                 </Link>
 
                 <Link
-                  href="/ecoware#wholesale"
+                  href="/ecoware/wholesale/quote"
                   className="group flex items-center gap-2 whitespace-nowrap rounded-[14px] border border-[#efd8bb] bg-[#fcefe0] px-3 py-3 text-[12px] font-bold transition hover:shadow-md min-[400px]:text-[13px] sm:gap-2.5 sm:px-4 sm:text-sm"
                 >
                   <BuildingIcon className="h-4 w-4 shrink-0 text-[#b7792b] sm:h-5 sm:w-5" />
@@ -653,16 +627,48 @@ export default async function EcowareProductPage({ params }) {
             />
           ) : null}
 
-          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
-            <div
-              id="samples"
-              className={`min-w-0 scroll-mt-8 ${SHRINKABLE_FORM_FIELDS}`}
-            >
+          {/* Samples: a short card that links to the samples page (the full
+              form lives there), plus certifications when there are verified
+              ones. */}
+          <div
+            className={`grid items-start gap-6 ${
+              hasVerifiedCertifications
+                ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]"
+                : ""
+            }`}
+          >
+            <div id="samples" className="min-w-0 scroll-mt-24">
               {sampleEligible ? (
-                <SampleRequestForm
-                  productId={product.id}
-                  productName={product.title}
-                />
+                <div className="flex flex-col gap-5 rounded-[2rem] bg-white p-6 shadow-soft ring-1 ring-black/5 sm:flex-row sm:items-center sm:justify-between md:p-8">
+                  <div className="flex items-start gap-4">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#eef3e2] text-[#4d7c2f]">
+                      <LeafIcon className="h-6 w-6" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-[.18em] text-[#4d7c2f]">
+                        Free samples
+                      </p>
+                      <h2 className="mt-1 text-2xl font-black tracking-[-0.03em]">
+                        Try it before you order in bulk
+                      </h2>
+                      <p className="mt-2 max-w-xl text-sm leading-6 text-black/60">
+                        We&apos;ll send your business a free sample of the{" "}
+                        {title} so you can check its size, strength and
+                        quality first.
+                      </p>
+                    </div>
+                  </div>
+
+                  <Link
+                    href={sampleHref}
+                    className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-full bg-[#1f4d2b] px-6 text-sm font-black text-white transition hover:bg-[#173a20]"
+                  >
+                    Request a free sample
+                    <span aria-hidden="true" className="ml-2">
+                      →
+                    </span>
+                  </Link>
+                </div>
               ) : (
                 <div className="rounded-[2rem] bg-white p-6 shadow-soft">
                   <p className="text-xs font-bold uppercase tracking-[.18em] text-black/50">
@@ -687,19 +693,27 @@ export default async function EcowareProductPage({ params }) {
               )}
             </div>
 
-            <ProductCertificationsPanel
-              certifications={certifications}
-            />
+            {hasVerifiedCertifications ? (
+              <ProductCertificationsPanel certifications={certifications} />
+            ) : null}
           </div>
 
           <ProductReviews
             productId={product.id}
             productName={product.title}
             reviews={reviews}
+            collapseForm
           />
 
           <RelatedProducts
-            products={relatedProducts}
+            products={relatedProducts.map((item) => ({
+              ...item,
+              // Same short name and pack line as the other product cards;
+              // the pack line replaces the "50 pieces per pack" badge.
+              name: displayTitle(item.title || item.name),
+              detail: packSummary(item, item.unitPrice),
+              badge: packSummary(item, item.unitPrice) ? null : item.badge
+            }))}
             basePath="/ecoware"
           />
         </div>
@@ -743,7 +757,7 @@ export default async function EcowareProductPage({ params }) {
             </Link>
 
             <Link
-              href="/ecoware#wholesale"
+              href="/ecoware/wholesale/quote"
               className="inline-flex min-h-[52px] items-center justify-center rounded-full border border-white/70 px-7 text-sm font-black text-white transition hover:bg-white hover:text-black"
             >
               Request Wholesale Pricing
