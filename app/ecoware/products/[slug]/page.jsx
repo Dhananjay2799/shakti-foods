@@ -8,7 +8,7 @@ import {
 } from "@/lib/storefront-products";
 import { createSupabaseAdmin } from "@/lib/supabase-admin";
 
-import EcowareAddToCart from "@/components/ecoware/EcowareAddToCart";
+import EcowareBuyBox from "@/components/ecoware/EcowareBuyBox";
 import EcowareVolumePricing from "@/components/ecoware/EcowareVolumePricing";
 
 /*
@@ -65,6 +65,42 @@ function getImageUrl(image) {
     ""
   );
 }
+
+/*
+ * Product names start with the brand ("Simpli Ecoware 5 CP Meal Tray"); the
+ * brand is shown above the title, so the title drops it and spells out
+ * "CP" ("5-Compartment Meal Tray"). The breadcrumb keeps the full name.
+ */
+function displayTitle(title) {
+  const name = String(title || "")
+    .replace(/^simpli\s+eco\s*ware\s+/i, "")
+    .replace(/\b(\d+)\s*CP\b/i, "$1-Compartment")
+    .trim();
+
+  return name || String(title || "");
+}
+
+/* Pieces per pack from "50 pieces per pack" / "25 PCS" (null if unknown). */
+function piecesPerPack(product) {
+  const match = String(product?.packSize || "").match(/(\d+)\s*(?:pieces|piece|pcs|pc|ct|count)\b/i);
+  const count = match ? Number(match[1]) : NaN;
+
+  return Number.isFinite(count) && count > 0 ? count : null;
+}
+
+/* What one piece is called, from the product name. */
+function pieceName(title) {
+  const name = String(title || "").toLowerCase();
+
+  if (/\btray/.test(name)) return ["tray", "trays"];
+  if (/\bplate/.test(name)) return ["plate", "plates"];
+  if (/\bbowl/.test(name)) return ["bowl", "bowls"];
+  if (/\b(box|container|clamshell)/.test(name)) return ["box", "boxes"];
+  if (/\bcup/.test(name)) return ["cup", "cups"];
+
+  return ["piece", "pieces"];
+}
+
 
 /*
  * Free samples are offered for the tableware range only; the sample request
@@ -322,6 +358,13 @@ function BuildingIcon({ className = "h-7 w-7" }) {
   );
 }
 
+const FEATURES = [
+  { label: "Compostable", Icon: LeafIcon },
+  { label: "Sugarcane Bagasse", Icon: SugarcaneIcon },
+  { label: "Microwave Safe", Icon: MicrowaveIcon },
+  { label: "Food Safe", Icon: ShieldIcon }
+];
+
 /* =========================================================
    METADATA
 ========================================================= */
@@ -377,7 +420,8 @@ export default async function EcowareProductPage({ params }) {
     0
   );
 
-  const inStock = availableQuantity > 0;
+  // Sold Out in admin (product.soldOut) counts too, not just the stock count.
+  const inStock = availableQuantity > 0 && product.soldOut !== true;
   const price = Number(product.unitPrice || 0);
 
   const {
@@ -390,18 +434,15 @@ export default async function EcowareProductPage({ params }) {
 
   const sampleEligible = isSampleEligible(product);
 
-  /*
-    Current Ecoware products are pack products.
-    This is display-only and does not affect checkout.
-  */
-  const packQuantity = 50;
-
-  const perPiecePrice =
-    packQuantity > 0 ? price / packQuantity : 0;
+  const title = displayTitle(product.title);
+  const packCount = piecesPerPack(product);
+  const unit = pieceName(product.title);
 
   const category =
     product.category_name ||
-    product.category ||
+    (product.categoryId === "tableware" || product.category === "tableware"
+      ? "Eco-Friendly Tableware"
+      : product.category) ||
     "Eco-Friendly Tableware";
 
   const galleryImages = [];
@@ -423,306 +464,142 @@ export default async function EcowareProductPage({ params }) {
   const primaryImage = galleryImages[0] || "";
 
   return (
-    <main className="min-h-screen bg-[#faf8f2] text-black">
-      {/* =====================================================
-          HEADER CLEARANCE + BREADCRUMB
-
-          This prevents the absolute Ecoware navbar from
-          covering the product page.
-      ===================================================== */}
-
-      <div className="mx-auto max-w-[1440px] px-4 pt-[126px] sm:px-8 sm:pt-[138px] lg:px-12 lg:pt-[146px]">
-        <div className="flex items-center gap-2 overflow-hidden text-[11px] font-medium text-black/45 sm:text-xs">
-          <Link
-            href="/ecoware"
-            className="shrink-0 transition hover:text-black"
-          >
-            Home
-          </Link>
-
-          <span>/</span>
-
-          <Link
-            href="/ecoware/products"
-            className="shrink-0 transition hover:text-black"
-          >
-            Products
-          </Link>
-
-          <span>/</span>
-
-          <span className="truncate font-semibold text-black/70">
-            {product.title}
-          </span>
-        </div>
-      </div>
-
+    <main className="min-h-screen bg-[#f9f5ec] text-black">
       {/* =====================================================
           PRODUCT HERO
+          Same width as the header bar (920 px). The header floats
+          over the page: 70 px tall on desktop, 74 px on phones.
       ===================================================== */}
 
-      <section className="mx-auto max-w-[1440px] px-4 pb-12 pt-5 sm:px-8 sm:pt-7 lg:px-12 lg:pb-20">
-        <div className="grid items-start gap-9 lg:grid-cols-[1.02fr_.98fr] lg:gap-14 xl:gap-20">
-          {/* =================================================
-              IMAGE / GALLERY
-          ================================================= */}
+      <section className="px-4 pb-10 pt-[84px] lg:px-8 lg:pb-16 lg:pt-[88px]">
+        <div className="mx-auto max-w-[920px]">
+          {/* Breadcrumb (desktop) */}
+          <nav aria-label="Breadcrumb" className="mb-5 hidden items-center gap-2 text-xs text-black/55 lg:flex">
+            <Link href="/ecoware" className="transition hover:text-black">
+              Home
+            </Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/ecoware/products" className="transition hover:text-black">
+              Products
+            </Link>
+            <span aria-hidden="true">/</span>
+            <span className="truncate text-black/80">{product.title}</span>
+          </nav>
 
-          <div className="min-w-0">
-            <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-[26px] border border-black/10 bg-[#f0ede3] sm:rounded-[30px]">
+          <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
+            {/* Image: its own shape, never cropped (most are posters
+                with text near the edges). Edge to edge on phones. */}
+            <div className="-mx-4 min-w-0 lg:mx-0">
               {primaryImage ? (
                 <img
                   src={primaryImage}
                   alt={product.title}
-                  className="h-full w-full object-contain"
+                  className="block h-auto w-full lg:mx-auto lg:max-h-[640px] lg:w-auto lg:max-w-full lg:rounded-[22px] lg:shadow-[0_10px_30px_rgba(38,24,18,0.10)]"
                 />
               ) : (
-                <div className="flex h-full items-center justify-center text-sm font-semibold text-black/35">
+                <div className="flex aspect-square items-center justify-center bg-[#efe9dc] text-sm font-semibold text-black/40 lg:rounded-[22px]">
                   Product image unavailable
                 </div>
               )}
 
-              <span
-                className={`absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-4 py-2 text-[11px] font-black shadow-sm backdrop-blur ${
-                  inStock ? "text-[#397221]" : "text-black/55"
-                }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    inStock ? "bg-[#5b8f37]" : "bg-black/30"
-                  }`}
-                />
-
-                {inStock ? "In stock" : "Out of stock"}
-              </span>
-            </div>
-
-            {/* Gallery */}
-            {galleryImages.length > 1 && (
-              <div className="mt-4 flex items-center gap-3 overflow-x-auto pb-2">
-                {galleryImages.map((image, index) => (
-                  <div
-                    key={`${image}-${index}`}
-                    className={`flex h-[78px] w-[78px] shrink-0 items-center justify-center overflow-hidden rounded-xl border bg-white p-1 sm:h-[90px] sm:w-[90px] ${
-                      index === 0
-                        ? "border-black"
-                        : "border-black/10"
-                    }`}
-                  >
+              {galleryImages.length > 1 ? (
+                <div className="mt-3 hidden gap-3 overflow-x-auto pb-1 lg:flex">
+                  {galleryImages.map((image, index) => (
                     <img
+                      key={`${image}-${index}`}
                       src={image}
                       alt={`${product.title} ${index + 1}`}
-                      className="h-full w-full object-contain"
+                      className={`h-[78px] w-[78px] shrink-0 rounded-xl border bg-white object-contain p-1 ${
+                        index === 0 ? "border-[#1f4d2b]" : "border-black/10"
+                      }`}
                     />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* =================================================
-              PRODUCT INFORMATION
-          ================================================= */}
-
-          <div className="min-w-0 lg:pt-2">
-            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-black/45 sm:text-[11px]">
-              Simpli Ecoware
-            </p>
-
-            <h1 className="mt-3 max-w-[650px] break-words text-[34px] font-black leading-[0.98] tracking-[-0.045em] sm:text-[44px] lg:text-[48px] xl:text-[54px]">
-              {product.title}
-            </h1>
-
-            <p className="mt-4 text-sm font-medium text-black/45">
-              {category}
-            </p>
-
-            {/* ===============================================
-                PRODUCT BENEFITS
-            =============================================== */}
-
-            <div className="mt-7 grid grid-cols-2 gap-x-5 gap-y-5 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
-              <div className="flex items-center gap-2.5">
-                <span className="shrink-0 text-[#4d7c2f]">
-                  <LeafIcon className="h-7 w-7" />
-                </span>
-
-                <span className="text-[11px] font-bold leading-tight">
-                  100%
-                  <br />
-                  Compostable
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <span className="shrink-0 text-[#4d7c2f]">
-                  <SugarcaneIcon className="h-7 w-7" />
-                </span>
-
-                <span className="text-[11px] font-bold leading-tight">
-                  Sugarcane
-                  <br />
-                  Bagasse
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <span className="shrink-0 text-[#4d7c2f]">
-                  <MicrowaveIcon className="h-7 w-7" />
-                </span>
-
-                <span className="text-[11px] font-bold leading-tight">
-                  Microwave
-                  <br />
-                  Safe
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <span className="shrink-0 text-[#4d7c2f]">
-                  <ShieldIcon className="h-7 w-7" />
-                </span>
-
-                <span className="text-[11px] font-bold leading-tight">
-                  Food
-                  <br />
-                  Safe
-                </span>
-              </div>
+                  ))}
+                </div>
+              ) : null}
             </div>
 
-            {/* ===============================================
-                PRICE
-            =============================================== */}
-
-            <div className="mt-8 border-t border-black/10 pt-7">
-              <div className="flex flex-wrap items-end gap-x-2">
-                <p className="text-[36px] font-black tracking-[-0.045em] sm:text-[42px]">
-                  {formatPrice(price)}
-                </p>
-
-                <p className="mb-1 text-base font-semibold text-black/70 sm:text-lg">
-                  / {packQuantity} pcs
-                </p>
-              </div>
-
-              <p className="mt-1 text-sm font-medium text-black/45">
-                {formatPrice(perPiecePrice)} per piece
+            {/* Product information */}
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-[#4d7c2f]">
+                Simpli Ecoware
               </p>
-            </div>
 
-            {/* ===============================================
-                STOCK
-            =============================================== */}
+              <div className="mt-2 flex items-start justify-between gap-4">
+                <h1 className="font-display text-[30px] font-bold leading-[1.08] tracking-[-0.01em] text-[#1f4d2b] sm:text-[36px] lg:text-[44px]">
+                  {title}
+                </h1>
 
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <span
-                className={`inline-flex rounded-full px-5 py-2 text-xs font-black ${
-                  inStock
-                    ? "bg-[#5a9a32] text-white"
-                    : "bg-black/10 text-black/60"
-                }`}
-              >
-                {inStock ? "In Stock" : "Out of Stock"}
-              </span>
+                {/* Stock (phones; desktop shows it with the price) */}
+                <span
+                  className={`mt-2 inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold lg:hidden ${
+                    inStock ? "text-black" : "text-black/55"
+                  }`}
+                >
+                  <span className={`h-2 w-2 rounded-full ${inStock ? "bg-[#4c9a2a]" : "bg-black/30"}`} aria-hidden="true" />
+                  {inStock ? "In stock" : "Sold out"}
+                </span>
+              </div>
 
-              <span className="text-xs font-medium text-black/45">
-                {inStock
-                  ? `${availableQuantity} units currently available`
-                  : "Currently unavailable"}
-              </span>
-            </div>
+              <p className="mt-2 hidden text-[15px] text-black/55 lg:block">{category}</p>
 
-            {/* ===============================================
-                PURCHASE CARD
-            =============================================== */}
+              {/* Features: 2 × 2 with lines on phones, one row on desktop */}
+              <ul className="mt-5 grid grid-cols-2 border-y border-black/10 lg:mt-6 lg:grid-cols-4 lg:py-4">
+                {FEATURES.map(({ label, Icon }, index) => (
+                  <li
+                    key={label}
+                    className={`flex items-center gap-3 px-1 py-3.5 lg:flex-col lg:gap-2 lg:border-0 lg:px-0 lg:py-0 lg:text-center ${
+                      index % 2 === 0 ? "border-r border-black/10 pr-3" : "pl-4"
+                    } ${index < 2 ? "border-b border-black/10" : ""}`}
+                  >
+                    <span className="shrink-0 text-[#1f4d2b]">
+                      <Icon className="h-7 w-7 lg:h-8 lg:w-8" />
+                    </span>
+                    <span className="text-[13px] font-semibold leading-tight">{label}</span>
+                  </li>
+                ))}
+              </ul>
 
-            <div className="mt-7 rounded-[22px] border border-black/10 bg-white p-4 shadow-[0_12px_45px_rgba(0,0,0,0.05)] sm:p-5">
-              <EcowareAddToCart
+              <EcowareBuyBox
                 product={{
-                  id:
-                    product.id ||
-                    product.product_id,
-
+                  id: product.id || product.product_id,
                   slug: product.slug,
-
-                  name:
-                    product.name ||
-                    product.title,
-
-                  title:
-                    product.title ||
-                    product.name,
-
+                  name: product.name || product.title,
+                  title: product.title || product.name,
                   image: product.image,
-
                   unitPrice: price,
-
                   storefront: "ecoware"
                 }}
-                availableStock={availableQuantity}
-                disabled={!inStock}
+                availableStock={inStock ? availableQuantity : 0}
+                packCount={packCount}
+                unit={unit}
               />
-            </div>
 
-            <EcowareVolumePricing
-              priceTiers={priceTiers}
-              regularUnitPrice={price}
-            />
+              <EcowareVolumePricing priceTiers={priceTiers} regularUnitPrice={price} />
 
-            {/* ===============================================
-                SAMPLE + WHOLESALE
-            =============================================== */}
-
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <Link
-                href="#samples"
-                className="group rounded-[20px] border border-[#dbe3ce] bg-[#f1f6e8] p-5 transition hover:-translate-y-0.5 hover:shadow-md"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <span className="text-[#4d7c2f]">
-                      <LeafIcon className="h-7 w-7" />
-                    </span>
-
-                    <p className="mt-3 text-sm font-black">
-                      Request a Sample
-                    </p>
-
-                    <p className="mt-1 text-xs leading-5 text-black/50">
-                      Evaluate this product before ordering in volume.
-                    </p>
-                  </div>
-
-                  <span className="mt-2 text-xl transition-transform group-hover:translate-x-1">
+              {/* Sample + wholesale */}
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <Link
+                  href="#samples"
+                  className="group flex items-center gap-2 whitespace-nowrap rounded-[14px] border border-[#d8e2c4] bg-[#eef3e2] px-3 py-3 text-[12px] font-bold transition hover:shadow-md min-[400px]:text-[13px] sm:gap-2.5 sm:px-4 sm:text-sm"
+                >
+                  <LeafIcon className="h-4 w-4 shrink-0 text-[#4d7c2f] sm:h-5 sm:w-5" />
+                  <span className="min-w-0 flex-1">Request a Sample</span>
+                  <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
                     →
                   </span>
-                </div>
-              </Link>
+                </Link>
 
-              <Link
-                href="/ecoware#wholesale"
-                className="group rounded-[20px] border border-[#eadcc1] bg-[#fbf2df] p-5 transition hover:-translate-y-0.5 hover:shadow-md"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <span className="text-[#9b6819]">
-                      <BuildingIcon className="h-7 w-7" />
-                    </span>
-
-                    <p className="mt-3 text-sm font-black">
-                      Wholesale Pricing
-                    </p>
-
-                    <p className="mt-1 text-xs leading-5 text-black/50">
-                      Request commercial or bulk pricing.
-                    </p>
-                  </div>
-
-                  <span className="mt-2 text-xl transition-transform group-hover:translate-x-1">
+                <Link
+                  href="/ecoware#wholesale"
+                  className="group flex items-center gap-2 whitespace-nowrap rounded-[14px] border border-[#efd8bb] bg-[#fcefe0] px-3 py-3 text-[12px] font-bold transition hover:shadow-md min-[400px]:text-[13px] sm:gap-2.5 sm:px-4 sm:text-sm"
+                >
+                  <BuildingIcon className="h-4 w-4 shrink-0 text-[#b7792b] sm:h-5 sm:w-5" />
+                  <span className="min-w-0 flex-1">Wholesale Pricing</span>
+                  <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
                     →
                   </span>
-                </div>
-              </Link>
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -836,7 +713,7 @@ export default async function EcowareProductPage({ params }) {
           relative
           overflow-hidden
           bg-[#173a18]
-          bg-[linear-gradient(90deg,rgba(15,48,17,0.97),rgba(28,77,27,0.82)),url('/images/ecoware-body-bg.png')]
+          bg-[linear-gradient(90deg,rgba(15,48,17,0.97),rgba(28,77,27,0.82))]
           bg-cover
           bg-center
         "
