@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Minus, Plus, ShoppingCart } from "lucide-react";
 import { useCart } from "@/components/CartProvider";
 import { trackAddToCart } from "@/lib/analytics";
@@ -11,6 +12,11 @@ import { trackAddToCart } from "@/lib/analytics";
  *   Desktop: one card (price · stock · packs · Add to Cart).
  *   Phone:   a packs row in the page, and a bar fixed to the bottom of the
  *            screen with the price and Add to Cart.
+ *
+ * Once the product is in the cart, the Packs counter shows the cart's
+ * quantity and + / − change the cart directly (− at 1 removes it), and the
+ * button becomes "View Cart". Before that, the counter picks how many packs
+ * "Add to Cart" adds.
  *
  * product      cart item ({ id, slug, name, title, image, unitPrice })
  * packCount    pieces per pack (e.g. 50), or null if unknown
@@ -25,9 +31,10 @@ function money(amount) {
   );
 }
 
-function Stepper({ quantity, setQuantity, max, disabled, size = "md" }) {
+function Stepper({ quantity, setQuantity, max, disabled, size = "md", onDecrease, onIncrease, canRemove = false }) {
   const box = size === "sm" ? "h-9" : "h-10";
   const button = size === "sm" ? "w-9" : "w-10";
+  const removes = canRemove && quantity <= 1;
 
   return (
     <div
@@ -37,9 +44,9 @@ function Stepper({ quantity, setQuantity, max, disabled, size = "md" }) {
     >
       <button
         type="button"
-        onClick={() => setQuantity((value) => Math.max(1, value - 1))}
-        disabled={disabled || quantity <= 1}
-        aria-label="One pack fewer"
+        onClick={onDecrease || (() => setQuantity((value) => Math.max(1, value - 1)))}
+        disabled={disabled || (quantity <= 1 && !canRemove)}
+        aria-label={removes ? "Remove from cart" : "One pack fewer"}
         className={`grid h-full ${button} place-items-center text-black transition hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-35`}
       >
         <Minus size={16} aria-hidden="true" />
@@ -49,7 +56,7 @@ function Stepper({ quantity, setQuantity, max, disabled, size = "md" }) {
       </span>
       <button
         type="button"
-        onClick={() => setQuantity((value) => Math.min(max, value + 1))}
+        onClick={onIncrease || (() => setQuantity((value) => Math.min(max, value + 1)))}
         disabled={disabled || quantity >= max}
         aria-label="One pack more"
         className={`grid h-full ${button} place-items-center text-black transition hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-35`}
@@ -61,9 +68,12 @@ function Stepper({ quantity, setQuantity, max, disabled, size = "md" }) {
 }
 
 export default function EcowareBuyBox({ product, availableStock = 0, packCount = null, unit = ["piece", "pieces"] }) {
-  const { addItem } = useCart();
+  const { addItem, items, increase, decrease, removeItem } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState("");
+
+  // Packs of this product already in the cart (0 if none).
+  const inCart = Number(items.find((item) => item.id === product.id)?.quantity || 0);
 
   const inStock = availableStock > 0;
   const price = Number(product.unitPrice || 0);
@@ -105,6 +115,42 @@ export default function EcowareBuyBox({ product, availableStock = 0, packCount =
     }
   }
 
+  function cartDecrease() {
+    setMessage("");
+
+    if (inCart <= 1) {
+      removeItem(product.id);
+      setQuantity(1);
+      return;
+    }
+
+    decrease(product.id);
+  }
+
+  function cartIncrease() {
+    setMessage("");
+
+    if (inCart < maxPacks) {
+      increase(product.id, availableStock);
+    }
+  }
+
+  // In the cart: the counter is the cart quantity. Otherwise: packs to add.
+  const stepperProps =
+    inCart > 0
+      ? {
+          quantity: inCart,
+          setQuantity: () => {},
+          max: maxPacks,
+          disabled: !inStock,
+          onDecrease: cartDecrease,
+          onIncrease: cartIncrease,
+          canRemove: true
+        }
+      : { quantity, setQuantity, max: maxPacks, disabled: !inStock };
+
+  const packsLabel = inCart > 0 ? "In your cart" : "Packs";
+
   const buttonLabel = inStock ? "Add to Cart" : "Sold Out";
   const buttonClass =
     "inline-flex items-center justify-center gap-2.5 rounded-full font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-black/25";
@@ -142,27 +188,38 @@ export default function EcowareBuyBox({ product, availableStock = 0, packCount =
         </div>
 
         <div className="mt-5 flex items-center gap-4">
-          <span className="text-sm font-semibold">Packs</span>
-          <Stepper quantity={quantity} setQuantity={setQuantity} max={maxPacks} disabled={!inStock} />
+          <span className="text-sm font-semibold">{packsLabel}</span>
+          <Stepper {...stepperProps} />
         </div>
 
-        <button
-          type="button"
-          onClick={addToCart}
-          disabled={!inStock}
-          className={`mt-5 w-full px-7 py-4 text-lg ${buttonClass}`}
-          style={{ backgroundColor: inStock ? GREEN : undefined }}
-        >
-          <ShoppingCart size={22} aria-hidden="true" />
-          {buttonLabel}
-        </button>
+        {inCart > 0 ? (
+          <Link
+            href="/ecoware/cart"
+            className={`mt-5 w-full px-7 py-4 text-lg ${buttonClass}`}
+            style={{ backgroundColor: GREEN }}
+          >
+            <ShoppingCart size={22} aria-hidden="true" />
+            View Cart
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={addToCart}
+            disabled={!inStock}
+            className={`mt-5 w-full px-7 py-4 text-lg ${buttonClass}`}
+            style={{ backgroundColor: inStock ? GREEN : undefined }}
+          >
+            <ShoppingCart size={22} aria-hidden="true" />
+            {buttonLabel}
+          </button>
+        )}
         {note}
       </div>
 
       {/* Phone: packs row */}
       <div className="mt-5 flex items-center gap-3 lg:hidden">
-        <span className="text-sm font-semibold">Packs</span>
-        <Stepper quantity={quantity} setQuantity={setQuantity} max={maxPacks} disabled={!inStock} size="sm" />
+        <span className="text-sm font-semibold">{packsLabel}</span>
+        <Stepper {...stepperProps} size="sm" />
         {perPiece > 0 ? (
           <span className="ml-1 border-l border-black/15 pl-3 text-sm text-black/55">
             {money(perPiece)} per {unit[0]}
@@ -182,16 +239,27 @@ export default function EcowareBuyBox({ product, availableStock = 0, packCount =
             {packLabel} /<br />
             pack
           </span>
-          <button
-            type="button"
-            onClick={addToCart}
-            disabled={!inStock}
-            className={`ml-auto px-6 py-3 text-base ${buttonClass}`}
-            style={{ backgroundColor: inStock ? GREEN : undefined }}
-          >
-            <ShoppingCart size={20} aria-hidden="true" />
-            {buttonLabel}
-          </button>
+          {inCart > 0 ? (
+            <Link
+              href="/ecoware/cart"
+              className={`ml-auto px-6 py-3 text-base ${buttonClass}`}
+              style={{ backgroundColor: GREEN }}
+            >
+              <ShoppingCart size={20} aria-hidden="true" />
+              View Cart ({inCart})
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={addToCart}
+              disabled={!inStock}
+              className={`ml-auto px-6 py-3 text-base ${buttonClass}`}
+              style={{ backgroundColor: inStock ? GREEN : undefined }}
+            >
+              <ShoppingCart size={20} aria-hidden="true" />
+              {buttonLabel}
+            </button>
+          )}
         </div>
       </div>
     </>

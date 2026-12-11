@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { products } from "@/lib/data";
 import { site } from "@/lib/site";
+import { ECOWARE_SHOW_RETURNS } from "@/lib/policy-nav";
 import { getEcowareHostname } from "@/lib/storefront-hosts";
 import {
   ECOWARE_STOREFRONT,
@@ -72,8 +73,10 @@ const ECOWARE_PAGES = [
   "/sustainability",
   "/sample-requests",
   "/wholesale/quote",
+  "/contact",
   "/shipping",
-  "/returns",
+  // Returns & Refunds is hidden for now (lib/policy-nav.js).
+  ...(ECOWARE_SHOW_RETURNS ? ["/returns"] : []),
   "/faq",
   "/privacy",
   "/terms"

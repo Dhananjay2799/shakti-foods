@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Mail, MessageCircle, Phone } from "lucide-react";
-import { POLICY_NAV } from "@/lib/policy-nav";
+import { policyNavFor } from "@/lib/policy-nav";
 import { getStorePolicy } from "@/lib/store-policies";
 
 /*
@@ -102,7 +102,7 @@ export default function PolicyPage({ storefront = "shakti_foods", pageId }) {
         <p className="mt-3 text-sm text-black/45">Last updated {policy.lastUpdated}</p>
 
         <nav aria-label="Store policies" className="mt-8 flex flex-wrap gap-2">
-          {POLICY_NAV.map((item) => {
+          {policyNavFor(storefront).map((item) => {
             const current = item.id === policy.id;
 
             return (

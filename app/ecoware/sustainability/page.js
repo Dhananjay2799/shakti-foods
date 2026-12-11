@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Sustainability",
   description:
-    "Learn about Simpli Ecoware sugarcane bagasse products, product performance, responsible disposal guidance, and certification transparency."
+    "Learn about Simpli Ecoware sugarcane bagasse products, how they perform, and how to dispose of them responsibly."
 };
 
 function getSection(sections, key) {
@@ -122,6 +122,13 @@ export default async function SustainabilityPage() {
   const verifiedProductCertifications =
     verifiedProductCertificationsResult.data || [];
 
+  // The certification section (standards library + verified records) only
+  // shows once at least one product certification is verified in admin.
+  // Until then it would only say "none published", which reads as "not
+  // certified", so the page leaves it out and doesn't promise it.
+  const hasVerifiedCertifications =
+    verifiedProductCertifications.length > 0;
+
   const hero = getSection(sections, "hero");
   const material = getSection(
     sections,
@@ -169,8 +176,11 @@ export default async function SustainabilityPage() {
                 </h1>
 
                 <p className="mt-6 max-w-3xl text-base leading-8 text-black/60 md:text-lg">
-                  {hero?.description ||
-                    "Explore the materials, product characteristics, disposal guidance, and certification information behind Simpli Ecoware."}
+                  {!hasVerifiedCertifications &&
+                  /certif/i.test(hero?.description || "certif")
+                    ? "Explore the material behind Simpli Ecoware, how our products perform, and how to dispose of them responsibly."
+                    : hero?.description ||
+                      "Explore the materials, product characteristics, disposal guidance, and certification information behind Simpli Ecoware."}
                 </p>
 
                 <div className="mt-8 flex flex-wrap gap-3">
@@ -182,12 +192,21 @@ export default async function SustainabilityPage() {
                     <ArrowRight size={16} />
                   </Link>
 
-                  <a
-                    href="#certifications"
-                    className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-[#f7f3ea] px-6 py-3.5 text-sm font-bold text-black transition hover:bg-white"
-                  >
-                    Explore Certifications
-                  </a>
+                  {hasVerifiedCertifications ? (
+                    <a
+                      href="#certifications"
+                      className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-[#f7f3ea] px-6 py-3.5 text-sm font-bold text-black transition hover:bg-white"
+                    >
+                      Explore Certifications
+                    </a>
+                  ) : (
+                    <Link
+                      href="/ecoware/sample-requests"
+                      className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-[#f7f3ea] px-6 py-3.5 text-sm font-bold text-black transition hover:bg-white"
+                    >
+                      Request Free Samples
+                    </Link>
+                  )}
                 </div>
               </div>
 
@@ -373,7 +392,8 @@ export default async function SustainabilityPage() {
         </section>
       ) : null}
 
-      {/* CERTIFICATIONS */}
+      {/* CERTIFICATIONS (only with at least one verified record) */}
+      {hasVerifiedCertifications ? (
       <section
         id="certifications"
         className="section-pad bg-white/45 py-14 md:py-16"
@@ -606,6 +626,7 @@ export default async function SustainabilityPage() {
           </div>
         </div>
       </section>
+      ) : null}
 
       {/* CTA */}
       <section className="section-pad py-14 md:py-16">

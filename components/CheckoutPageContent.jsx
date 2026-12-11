@@ -21,6 +21,7 @@ import { isZelleConfigured } from "@/lib/zelle";
 import { useCart } from "@/components/CartProvider";
 
 import { formatPrice } from "@/lib/data";
+import { ECOWARE_SHOW_RETURNS } from "@/lib/policy-nav";
 
 import {
   getCheckoutEstimate,
@@ -1466,13 +1467,17 @@ export default function CheckoutPageContent({
                     >
                       Privacy Policy
                     </Link>
-                    <span aria-hidden="true">|</span>
-                    <Link
-                      href={`${policyPrefix}/returns`}
-                      className="underline underline-offset-2 hover:text-black"
-                    >
-                      Return Policy
-                    </Link>
+                    {!isEcoware || ECOWARE_SHOW_RETURNS ? (
+                      <>
+                        <span aria-hidden="true">|</span>
+                        <Link
+                          href={`${policyPrefix}/returns`}
+                          className="underline underline-offset-2 hover:text-black"
+                        >
+                          Return Policy
+                        </Link>
+                      </>
+                    ) : null}
                   </nav>
 
                   <AdjustAmountPanel
