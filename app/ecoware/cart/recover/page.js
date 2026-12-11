@@ -11,8 +11,8 @@ export const metadata = {
  */
 function RecoveryLoading() {
   return (
-    <main className="min-h-[100svh] bg-white pt-24 text-black md:pt-28">
-      <section className="section-pad py-14 md:py-24">
+    <main className="min-h-[100svh] bg-white pt-[100px] sm:pt-[112px] lg:pt-[110px] text-black">
+      <section className="section-pad pb-14 md:pb-24">
         <div className="container-brand">
           <div className="mx-auto max-w-2xl rounded-[2rem] bg-white p-7 text-center shadow-soft md:p-10">
             <div className="text-xs font-black uppercase tracking-[.2em] text-black/40">

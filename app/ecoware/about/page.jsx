@@ -66,12 +66,12 @@ export default function EcowareAboutPage() {
           relative
           overflow-hidden
           bg-[#173a18]
-          bg-[linear-gradient(90deg,rgba(15,48,17,0.97),rgba(28,77,27,0.82)),url('/images/ecoware-body-bg.png')]
+          bg-[linear-gradient(90deg,rgba(15,48,17,0.97),rgba(28,77,27,0.82))]
           bg-cover
           bg-center
         "
       >
-        <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-[150px] text-white sm:px-8 sm:pb-20 sm:pt-[170px] lg:px-12 lg:pb-24 lg:pt-[190px]">
+        <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-[118px] text-white sm:px-8 sm:pb-20 sm:pt-[132px] lg:px-12 lg:pb-24 lg:pt-[134px]">
           <p className="text-[11px] font-black uppercase tracking-[0.3em] text-white/75">
             About Simpli Ecoware
           </p>

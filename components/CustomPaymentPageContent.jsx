@@ -703,8 +703,8 @@ export default function CustomPaymentPageContent({ storefront = "shakti_foods" }
 
   if (isEcoware) {
     return (
-      <div className="bg-brand-radial pt-36 text-black sm:pt-40 lg:pt-44">
-        <section className="section-pad py-14 md:py-20">
+      <div className="bg-brand-radial pt-[100px] sm:pt-[112px] lg:pt-[110px] text-black">
+        <section className="section-pad pb-14 md:pb-20">
           <div className="container-brand">
             <Link
               href={`${prefix}/checkout`}

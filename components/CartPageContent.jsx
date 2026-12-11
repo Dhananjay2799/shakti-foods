@@ -257,7 +257,7 @@ export default function CartPageContent({
         <div
           className={`mx-auto max-w-7xl px-5 pb-9 sm:px-8 md:pb-12 lg:px-12 ${
             isEcoware
-              ? "pt-32 sm:pt-36 lg:pt-40"
+              ? "pt-[100px] sm:pt-[112px] lg:pt-[110px]"
               : "pt-9 md:pt-12"
           }`}
         >
