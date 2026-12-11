@@ -330,6 +330,25 @@ const FEATURES = [
    METADATA
 ========================================================= */
 
+/*
+ * Google snippet: the product's own short description (admin "short
+ * description", unique per product) plus price per pack and per piece.
+ * Before, every product showed the same long "About this product" text.
+ */
+function productMetaDescription(product) {
+  const lead = String(product.subtitle || "").trim();
+  const usable = lead && !/available soon/i.test(lead) ? lead.replace(/\.?$/, ".") : "";
+  const price = Number(product.unitPrice || 0);
+  const count = piecesPerPack(product);
+  const [, plural] = pieceName(product.title);
+  const priceLine =
+    price > 0 && count
+      ? ` ${formatPrice(price)} for ${count} ${plural} (${formatPrice(price / count)} each).`
+      : "";
+
+  return `${usable || `${displayTitle(product.title)} from Simpli Ecoware.`}${priceLine} Made from sugarcane bagasse.`.trim();
+}
+
 export async function generateMetadata({ params }) {
   const resolvedParams = await Promise.resolve(params);
   const slug = String(resolvedParams.slug || "").trim();
@@ -347,10 +366,8 @@ export async function generateMetadata({ params }) {
 
   return {
     title: product.title,
-    description:
-      product.short_description ||
-      product.description ||
-      `Shop ${product.title} from Simpli Ecoware.`
+    description: productMetaDescription(product),
+    alternates: { canonical: `/products/${product.slug || slug}` }
   };
 }
 
@@ -396,7 +413,7 @@ export default async function EcowareProductPage({ params }) {
   const sampleEligible = isSampleEligible(product);
 
   // The samples page picks this product when it opens.
-  const sampleHref = `/ecoware/sample-requests?product=${encodeURIComponent(
+  const sampleHref = `/sample-requests?product=${encodeURIComponent(
     product.slug || product.id || ""
   )}`;
 
@@ -447,11 +464,11 @@ export default async function EcowareProductPage({ params }) {
         <div className="mx-auto max-w-[920px]">
           {/* Breadcrumb (desktop) */}
           <nav aria-label="Breadcrumb" className="mb-5 hidden items-center gap-2 text-xs text-black/55 lg:flex">
-            <Link href="/ecoware" className="transition hover:text-black">
+            <Link href="/" className="transition hover:text-black">
               Home
             </Link>
             <span aria-hidden="true">/</span>
-            <Link href="/ecoware/products" className="transition hover:text-black">
+            <Link href="/products" className="transition hover:text-black">
               Products
             </Link>
             <span aria-hidden="true">/</span>
@@ -565,7 +582,7 @@ export default async function EcowareProductPage({ params }) {
                 </Link>
 
                 <Link
-                  href="/ecoware/wholesale/quote"
+                  href="/wholesale/quote"
                   className="group flex items-center gap-2 whitespace-nowrap rounded-[14px] border border-[#efd8bb] bg-[#fcefe0] px-3 py-3 text-[12px] font-bold transition hover:shadow-md min-[400px]:text-[13px] sm:gap-2.5 sm:px-4 sm:text-sm"
                 >
                   <BuildingIcon className="h-4 w-4 shrink-0 text-[#b7792b] sm:h-5 sm:w-5" />
@@ -684,7 +701,7 @@ export default async function EcowareProductPage({ params }) {
                   </p>
 
                   <Link
-                    href="/ecoware/sample-requests"
+                    href="/sample-requests"
                     className="mt-5 inline-flex min-h-[48px] items-center justify-center rounded-full bg-black px-6 text-sm font-black text-white transition hover:bg-black/80"
                   >
                     See sample-eligible products
@@ -714,7 +731,7 @@ export default async function EcowareProductPage({ params }) {
               detail: packSummary(item, item.unitPrice),
               badge: packSummary(item, item.unitPrice) ? null : item.badge
             }))}
-            basePath="/ecoware"
+            basePath=""
           />
         </div>
       </section>
@@ -749,7 +766,7 @@ export default async function EcowareProductPage({ params }) {
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Link
-              href="/ecoware/products"
+              href="/products"
               className="inline-flex min-h-[52px] items-center justify-center rounded-full bg-white px-7 text-sm font-black text-black transition hover:bg-white/90"
             >
               Shop All Products
@@ -757,7 +774,7 @@ export default async function EcowareProductPage({ params }) {
             </Link>
 
             <Link
-              href="/ecoware/wholesale/quote"
+              href="/wholesale/quote"
               className="inline-flex min-h-[52px] items-center justify-center rounded-full border border-white/70 px-7 text-sm font-black text-white transition hover:bg-white hover:text-black"
             >
               Request Wholesale Pricing

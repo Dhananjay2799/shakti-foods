@@ -18,7 +18,9 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Request Samples",
   description:
-    "Request free Simpli Ecoware samples to evaluate product quality, dimensions and performance before placing a larger commercial order."
+    "Request free Simpli Ecoware samples to evaluate product quality, dimensions and performance before placing a larger commercial order.",
+  // Clean address on the Ecoware domain (base set in app/ecoware/layout.jsx).
+  alternates: { canonical: "/sample-requests" }
 };
 
 // The sample request API accepts tableware products only.
@@ -66,7 +68,7 @@ export default async function EcowareSampleRequestsPage({ searchParams }) {
     <main className="min-h-screen bg-[#faf8f2] text-black">
       <div className="mx-auto max-w-[1440px] px-4 pb-16 pt-[96px] sm:px-8 sm:pt-[104px] lg:px-12 lg:pb-24 lg:pt-[88px]">
         <div className="flex items-center gap-2 text-[11px] font-medium text-black/45 sm:text-xs">
-          <Link href="/ecoware" className="transition hover:text-black">
+          <Link href="/" className="transition hover:text-black">
             Home
           </Link>
 
@@ -107,7 +109,7 @@ export default async function EcowareSampleRequestsPage({ searchParams }) {
                 <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#5b8f37]" />
                 Ready to order in volume?{" "}
                 <Link
-                  href="/ecoware/wholesale/quote"
+                  href="/wholesale/quote"
                   className="font-bold text-black underline underline-offset-4"
                 >
                   Request wholesale pricing

@@ -34,5 +34,5 @@ export default async function EcowareCheckoutCancelPage({
     }
   }
 
-  redirect("/ecoware/cart?canceled=true");
+  redirect("/cart?canceled=true");
 }

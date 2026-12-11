@@ -18,7 +18,7 @@ const THEMES = {
     top: "pt-28 md:pt-36"
   },
   ecoware: {
-    prefix: "/ecoware",
+    prefix: "",
     accent: "text-[#27802f]",
     accentBg: "bg-[#27802f]",
     paper: "bg-[#f8f6ef]",
@@ -226,8 +226,8 @@ export function policyMetadata(storefront, pageId) {
   return {
     title: policy.title,
     description: policy.description,
-    // Shakti Foods' policy pages live at /shipping, /returns, /faq...
-    // (Simpli Ecoware's are on its own website and keep their own setup.)
-    ...(storefront === "shakti_foods" ? { alternates: { canonical: `/${pageId}` } } : {})
+    // Both stores' policy pages live at /shipping, /faq... on their own
+    // website (the Ecoware layout sets the Ecoware domain as the base).
+    alternates: { canonical: `/${pageId}` }
   };
 }

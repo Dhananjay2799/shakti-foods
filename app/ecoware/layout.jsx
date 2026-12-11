@@ -8,10 +8,15 @@ import { policyNavFor } from "@/lib/policy-nav";
 import { commerce } from "@/lib/commerce";
 import { PICKUP_LOCATION } from "@/lib/delivery";
 import { getEcowareContact } from "@/lib/ecoware-contact";
+import { ECOWARE_STOREFRONT, getStorefrontSiteUrl } from "@/lib/storefront-config";
 import EcowareHelpBand from "@/components/ecoware/EcowareHelpBand";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 
 export const metadata = {
+  // Links, canonical tags and share previews use the Simpli Ecoware domain
+  // (NEXT_PUBLIC_ECOWARE_URL), not Shakti Foods' from the root layout.
+  metadataBase: new URL(getStorefrontSiteUrl(ECOWARE_STOREFRONT)),
+
   title: {
     default: "Simpli Ecoware",
     template: "%s | Simpli Ecoware"
@@ -67,7 +72,7 @@ export const metadata = {
 function EcowareBrand({ footer = false }) {
   return (
     <Link
-      href="/ecoware"
+      href="/"
       className="flex min-w-0 items-center gap-2.5 sm:gap-3"
     >
       {/* Logo */}
@@ -153,7 +158,7 @@ export default function EcowareLayout({ children }) {
         ================================================= */}
 
         <Link
-          href="/ecoware/shipping"
+          href="/shipping"
           className="flex h-8 items-center justify-center gap-2 bg-[#1f4d2b] px-4 text-center text-[12px] font-semibold text-white transition hover:bg-[#173a20] sm:text-[13px]"
         >
           <span>Free shipping on orders over {freeShippingAbove}</span>
@@ -187,42 +192,42 @@ export default function EcowareLayout({ children }) {
               {/* Desktop Navigation */}
               <nav className="hidden items-center gap-0.5 lg:flex">
                 <Link
-                  href="/ecoware"
+                  href="/"
                   className="rounded-full px-3 py-2 text-[13px] font-bold transition hover:bg-black/5"
                 >
                   Home
                 </Link>
 
                 <Link
-                  href="/ecoware/products"
+                  href="/products"
                   className="rounded-full px-3 py-2 text-[13px] font-bold transition hover:bg-black/5"
                 >
                   Products
                 </Link>
 
                 <Link
-                  href="/ecoware/sustainability"
+                  href="/sustainability"
                   className="rounded-full px-3 py-2 text-[13px] font-bold transition hover:bg-black/5"
                 >
                   Sustainability
                 </Link>
 
                 <Link
-                  href="/ecoware#wholesale"
+                  href="/#wholesale"
                   className="rounded-full px-3 py-2 text-[13px] font-bold transition hover:bg-black/5"
                 >
                   Wholesale
                 </Link>
 
                 <Link
-                  href="/ecoware/about"
+                  href="/about"
                   className="rounded-full px-3 py-2 text-[13px] font-bold transition hover:bg-black/5"
                 >
                   About
                 </Link>
 
                 <Link
-                  href="/ecoware/contact"
+                  href="/contact"
                   className="rounded-full px-3 py-2 text-[13px] font-bold transition hover:bg-black/5"
                 >
                   Contact
@@ -325,42 +330,42 @@ export default function EcowareLayout({ children }) {
 
                 <div className="mt-6 flex flex-col items-start gap-4 text-[16px] text-black/65">
                   <Link
-                    href="/ecoware"
+                    href="/"
                     className="transition hover:text-black"
                   >
                     Home
                   </Link>
 
                   <Link
-                    href="/ecoware/products"
+                    href="/products"
                     className="transition hover:text-black"
                   >
                     Products
                   </Link>
 
                   <Link
-                    href="/ecoware#wholesale"
+                    href="/#wholesale"
                     className="transition hover:text-black"
                   >
                     Wholesale
                   </Link>
 
                   <Link
-                    href="/ecoware/sustainability"
+                    href="/sustainability"
                     className="transition hover:text-black"
                   >
                     Sustainability
                   </Link>
 
                   <Link
-                    href="/ecoware/about"
+                    href="/about"
                     className="transition hover:text-black"
                   >
                     About
                   </Link>
 
                   <Link
-                    href="/ecoware/contact"
+                    href="/contact"
                     className="transition hover:text-black"
                   >
                     Contact
@@ -376,7 +381,7 @@ export default function EcowareLayout({ children }) {
                   {policyNavFor("ecoware").map((item) => (
                     <Link
                       key={item.id}
-                      href={`/ecoware/${item.id}`}
+                      href={`/${item.id}`}
                       className="transition hover:text-black"
                     >
                       {item.label}

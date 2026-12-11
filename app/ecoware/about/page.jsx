@@ -22,7 +22,9 @@ import { getEcowareContact } from "@/lib/ecoware-contact";
 export const metadata = {
   title: "About",
   description:
-    "Simpli Ecoware makes sustainable plates, bowls, trays and food-service packaging from sugarcane bagasse for homes, restaurants, caterers, events and wholesale buyers."
+    "Simpli Ecoware makes sustainable plates, bowls, trays and food-service packaging from sugarcane bagasse for homes, restaurants, caterers, events and wholesale buyers.",
+  // Clean address on the Ecoware domain (base set in app/ecoware/layout.jsx).
+  alternates: { canonical: "/about" }
 };
 
 const PRODUCT_TYPES = [
@@ -92,7 +94,7 @@ export default function EcowareAboutPage() {
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
-              href="/ecoware/products"
+              href="/products"
               className="inline-flex min-h-[52px] items-center justify-center rounded-full bg-white px-7 text-sm font-black text-black transition hover:bg-white/90"
             >
               Shop Products
@@ -100,7 +102,7 @@ export default function EcowareAboutPage() {
             </Link>
 
             <Link
-              href="/ecoware/sustainability"
+              href="/sustainability"
               className="inline-flex min-h-[52px] items-center justify-center rounded-full border border-white/70 px-7 text-sm font-black text-white transition hover:bg-white hover:text-black"
             >
               Our Sustainability Approach
@@ -227,7 +229,7 @@ export default function EcowareAboutPage() {
               </a>
 
               <Link
-                href="/ecoware/contact"
+                href="/contact"
                 className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-black/20 px-6 text-sm font-black text-black transition hover:bg-black hover:text-white"
               >
                 All contact options
@@ -254,14 +256,14 @@ export default function EcowareAboutPage() {
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link
-                href="/ecoware/sample-requests"
+                href="/sample-requests"
                 className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-black px-6 text-sm font-black text-white transition hover:bg-black/80"
               >
                 Request Samples
               </Link>
 
               <Link
-                href="/ecoware/wholesale/quote"
+                href="/wholesale/quote"
                 className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-black/20 px-6 text-sm font-black text-black transition hover:bg-black hover:text-white"
               >
                 Request Wholesale Pricing

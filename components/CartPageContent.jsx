@@ -43,21 +43,14 @@ export default function CartPageContent({
       ? "Simpli Ecoware"
       : "Shakti Foods";
 
-  const continueShoppingHref =
-    isEcoware
-      ? "/ecoware/products"
-      : "/products";
+  // Same addresses on both websites (Simpli Ecoware's are clean too: the
+  // Ecoware domain maps them to its own pages).
+  const continueShoppingHref = "/products";
 
-  const checkoutHref =
-    isEcoware
-      ? "/ecoware/checkout"
-      : "/checkout";
+  const checkoutHref = "/checkout";
 
   // Pay an invoice or agreed price without products in the cart.
-  const customAmountHref =
-    isEcoware
-      ? "/ecoware/checkout/custom-amount"
-      : "/checkout/custom-amount";
+  const customAmountHref = "/checkout/custom-amount";
 
   const [pricing, setPricing] = useState(null);
   const [pricingLoading, setPricingLoading] = useState(false);
@@ -300,14 +293,9 @@ export default function CartPageContent({
           <div className="min-w-0">
             <div className="space-y-4">
               {items.map((item) => {
-                const productHref =
-                  item.storefront === "ecoware"
-                    ? `/ecoware/products/${
-                        item.slug || item.id
-                      }`
-                    : `/products/${
-                        item.slug || item.id
-                      }`;
+                const productHref = `/products/${
+                  item.slug || item.id
+                }`;
 
                 const pricedItem =
                   pricedItemsById.get(item.id);

@@ -8,7 +8,9 @@ export const revalidate = 600;
 export const metadata = {
   title: "Wholesale",
   description:
-    "Request wholesale pricing for Simpli Ecoware sustainable foodservice products, restaurant supply, catering, hospitality and distribution."
+    "Request wholesale pricing for Simpli Ecoware sustainable foodservice products, restaurant supply, catering, hospitality and distribution.",
+  // Clean address on the Ecoware domain (base set in app/ecoware/layout.jsx).
+  alternates: { canonical: "/wholesale/quote" }
 };
 
 export default async function EcowareWholesalePage() {
@@ -85,7 +87,7 @@ export default async function EcowareWholesalePage() {
               </div>
 
               <Link
-                href="/ecoware/products"
+                href="/products"
                 className="mt-8 inline-flex rounded-full border border-black/15 px-6 py-3 text-sm font-black transition hover:bg-black hover:text-white"
               >
                 Browse Products
