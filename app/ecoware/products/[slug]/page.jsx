@@ -487,17 +487,20 @@ export default async function EcowareProductPage({ params }) {
           </nav>
 
           <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-8">
-            {/* Image: its own shape, never cropped (most are posters
-                with text near the edges). Edge to edge on phones. */}
+            {/* Image: every product photo is a 4:5 poster (1080 × 1350), so
+                the frame is always the same shape and fully filled.
+                Edge to edge on phones. */}
             <div className="-mx-4 min-w-0 lg:mx-0">
               {primaryImage ? (
                 <img
                   src={primaryImage}
                   alt={product.title}
-                  className="block h-auto w-full lg:mx-auto lg:max-h-[640px] lg:w-auto lg:max-w-full lg:rounded-[22px] lg:shadow-[0_10px_30px_rgba(38,24,18,0.10)]"
+                  width={1080}
+                  height={1350}
+                  className="block aspect-[4/5] h-auto w-full bg-[#efe9dc] object-contain lg:rounded-[22px] lg:shadow-[0_10px_30px_rgba(38,24,18,0.10)]"
                 />
               ) : (
-                <div className="flex aspect-square items-center justify-center bg-[#efe9dc] text-sm font-semibold text-black/40 lg:rounded-[22px]">
+                <div className="flex aspect-[4/5] items-center justify-center bg-[#efe9dc] text-sm font-semibold text-black/40 lg:rounded-[22px]">
                   Product image unavailable
                 </div>
               )}
@@ -542,14 +545,12 @@ export default async function EcowareProductPage({ params }) {
 
               <p className="mt-2 hidden text-[15px] text-black/55 lg:block">{category}</p>
 
-              {/* Features: 2 × 2 with lines on phones, one row on desktop */}
-              <ul className="mt-5 grid grid-cols-2 border-y border-black/10 lg:mt-6 lg:grid-cols-4 lg:py-4">
-                {FEATURES.map(({ label, Icon }, index) => (
+              {/* Features: 2 × 2 on phones, one row on desktop. No divider lines. */}
+              <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 lg:mt-6 lg:grid-cols-4 lg:gap-x-2">
+                {FEATURES.map(({ label, Icon }) => (
                   <li
                     key={label}
-                    className={`flex items-center gap-3 px-1 py-3.5 lg:flex-col lg:gap-2 lg:border-0 lg:px-0 lg:py-0 lg:text-center ${
-                      index % 2 === 0 ? "border-r border-black/10 pr-3" : "pl-4"
-                    } ${index < 2 ? "border-b border-black/10" : ""}`}
+                    className="flex items-center gap-3 py-1 lg:flex-col lg:gap-2 lg:py-0 lg:text-center"
                   >
                     <span className="shrink-0 text-[#1f4d2b]">
                       <Icon className="h-7 w-7 lg:h-8 lg:w-8" />

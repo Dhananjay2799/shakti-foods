@@ -539,15 +539,13 @@ export default async function EcowareHomePage() {
                       className="
                         relative
                         flex
-                        h-[390px]
+                        aspect-[4/5]
                         w-full
                         items-center
                         justify-center
                         overflow-hidden
                         rounded-[17px]
                         bg-[#f4f0e5]
-                        sm:h-[420px]
-                        lg:h-[390px]
                       "
                     >
                       <img
