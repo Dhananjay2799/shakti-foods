@@ -50,7 +50,7 @@ export default function CustomPaymentPageContent({ storefront = "shakti_foods" }
   // Same rule as the cart checkout (see CheckoutPageContent).
   const showPayPal = !isEcoware && isPayPalCheckoutVisible();
   // Zelle: details pop-up only (components/ZelleButton.jsx, lib/zelle.js).
-  const showZelle = !isEcoware && isZelleConfigured();
+  const showZelle = isZelleConfigured();
   // Shakti Foods charges no sales tax; only Ecoware offers "Add sales tax".
   const taxOption = customPaymentAllowsTax(storefront);
 
@@ -605,8 +605,8 @@ export default function CustomPaymentPageContent({ storefront = "shakti_foods" }
         {cardLoading ? "Opening secure payment..." : amountError ? "Pay with Card" : `Pay ${totalLabel} with Card`}
       </button>
 
-      {showPayPal || !isEcoware ? (
-        <div className={`mt-2 grid gap-2 ${showZelle && !showPayPal ? "grid-cols-2" : ""}`}>
+      {showPayPal || !isEcoware || showZelle ? (
+        <div className={`grid ${isEcoware ? "mt-3 gap-3" : "mt-2 gap-2"} ${showZelle && !showPayPal ? "grid-cols-2" : ""}`}>
           {showPayPal ? (
           <PayPalScriptProvider
             options={{
@@ -644,12 +644,13 @@ export default function CustomPaymentPageContent({ storefront = "shakti_foods" }
             />
           </PayPalScriptProvider>
           ) : (
-            <PayPalUnavailableButton className="rounded-lg py-2" />
+            <PayPalUnavailableButton className={isEcoware ? "rounded-full py-3.5" : "rounded-lg py-2"} />
           )}
 
           {showZelle ? (
             <ZelleButton
-              className="rounded-lg py-2"
+              storefront={isEcoware ? "ecoware" : "shakti_foods"}
+              className={isEcoware ? "rounded-full py-3.5" : "rounded-lg py-2"}
               amountCents={totalCents}
               orderLines={[`Custom payment${note.trim() ? `: ${note.trim()}` : ""}`]}
               details={{ Name: customer.name, Phone: customer.phone, Email: customer.email }}
