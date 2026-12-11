@@ -4,11 +4,12 @@ import {
   Building2,
   House,
   Leaf,
+  MessageCircle,
   PartyPopper,
-  ShieldCheck,
   Truck,
   UtensilsCrossed
 } from "lucide-react";
+import { getEcowareContact } from "@/lib/ecoware-contact";
 
 /*
  * Simpli Ecoware "About" page (linked from the header and footer menus).
@@ -55,6 +56,7 @@ const AUDIENCES = [
 ];
 
 export default function EcowareAboutPage() {
+  const contact = getEcowareContact();
   return (
     <main className="min-h-screen bg-[#faf8f2] text-black">
       {/* =====================================================
@@ -196,29 +198,42 @@ export default function EcowareAboutPage() {
 
       <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-8 sm:py-20 lg:px-12">
         <div className="grid gap-5 lg:grid-cols-2">
+          {/* Talk to us (replaces "Honest about certifications": no product
+              certificate is published yet, so this card points people to a
+              person instead). */}
           <article className="rounded-[26px] border border-black/10 bg-white p-6 sm:p-8">
             <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#f1f6e8] text-[#4d7c2f]">
-              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+              <MessageCircle className="h-5 w-5" aria-hidden="true" />
             </span>
 
             <h2 className="mt-5 text-2xl font-black tracking-[-0.03em]">
-              Honest about certifications
+              Talk to a real person
             </h2>
 
             <p className="mt-3 text-[15px] leading-7 text-black/60">
-              We only show a certification on a product once its supporting
-              documentation has been reviewed and verified. Our sustainability
-              page explains the standards that apply to compostable
-              food-service products and lists the verified records.
+              Not sure which plate or tray fits your menu, or how many packs an
+              event needs? Call, WhatsApp or email us, {contact.hours.replace(" (Eastern Time)", " Eastern")}.
             </p>
 
-            <Link
-              href="/ecoware/sustainability"
-              className="mt-6 inline-flex items-center text-sm font-black text-[#2f5a1c] transition hover:text-black"
-            >
-              Explore certifications
-              <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-            </Link>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <a
+                href={contact.whatsappHref}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 text-sm font-black text-white transition hover:bg-[#20bd5a]"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                Chat on WhatsApp
+              </a>
+
+              <Link
+                href="/ecoware/contact"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-black/20 px-6 text-sm font-black text-black transition hover:bg-black hover:text-white"
+              >
+                All contact options
+                <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </article>
 
           <article className="rounded-[26px] border border-black/10 bg-white p-6 sm:p-8">

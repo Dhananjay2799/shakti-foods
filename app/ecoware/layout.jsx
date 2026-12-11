@@ -7,6 +7,9 @@ import { CartProvider } from "@/components/CartProvider";
 import { POLICY_NAV } from "@/lib/policy-nav";
 import { commerce } from "@/lib/commerce";
 import { PICKUP_LOCATION } from "@/lib/delivery";
+import { getEcowareContact } from "@/lib/ecoware-contact";
+import EcowareHelpBand from "@/components/ecoware/EcowareHelpBand";
+import { Mail, MessageCircle, Phone } from "lucide-react";
 
 export const metadata = {
   title: {
@@ -136,6 +139,9 @@ export default function EcowareLayout({ children }) {
   const freeShippingAbove = `$${Math.round(commerce.shipping.freeAboveCents / 100)}`;
   const pickupCity = PICKUP_LOCATION.split(",")[0];
 
+  // Phone, WhatsApp and email (same as the Ecoware policy pages).
+  const contact = getEcowareContact();
+
   return (
     <CartProvider>
       <div className="min-h-screen bg-[#f8f6ef] text-black">
@@ -215,6 +221,13 @@ export default function EcowareLayout({ children }) {
                   About
                 </Link>
 
+                <Link
+                  href="/ecoware/contact"
+                  className="rounded-full px-3 py-2 text-[13px] font-bold transition hover:bg-black/5"
+                >
+                  Contact
+                </Link>
+
                 <a
                   href="https://shaktifoodsus.com"
                   className="
@@ -267,6 +280,9 @@ export default function EcowareLayout({ children }) {
         <main>{children}</main>
         </div>
 
+        {/* "Need help?" band: WhatsApp, call, email (not on /contact) */}
+        <EcowareHelpBand contact={contact} />
+
         {/* =================================================
             FOOTER
         ================================================= */}
@@ -283,6 +299,24 @@ export default function EcowareLayout({ children }) {
                   designed for homes, restaurants, caterers, events and
                   wholesale buyers.
                 </p>
+
+                {/* Sister brand */}
+                <a
+                  href="https://shaktifoodsus.com"
+                  className="mt-6 inline-flex min-h-[48px] items-center justify-center gap-3 rounded-full border border-black px-5 text-sm font-black transition duration-300 hover:bg-black hover:text-white"
+                >
+                  <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full bg-white">
+                    <Image
+                      src="/images/logo-shakti.png"
+                      alt=""
+                      fill
+                      sizes="28px"
+                      className="object-contain p-[2px]"
+                    />
+                  </span>
+                  <span>Shakti Foods: premium Basmati rice</span>
+                  <span aria-hidden="true">→</span>
+                </a>
               </div>
 
               {/* QUICK LINKS */}
@@ -324,6 +358,13 @@ export default function EcowareLayout({ children }) {
                   >
                     About
                   </Link>
+
+                  <Link
+                    href="/ecoware/contact"
+                    className="transition hover:text-black"
+                  >
+                    Contact
+                  </Link>
                 </div>
               </div>
 
@@ -344,49 +385,40 @@ export default function EcowareLayout({ children }) {
                 </div>
               </nav>
 
-              {/* SHAKTI FOODS */}
+              {/* CONTACT */}
               <div>
-                <h3 className="text-lg font-black">Shakti Foods</h3>
+                <h3 className="text-lg font-black">Contact</h3>
 
-                <p className="mt-6 max-w-sm text-[16px] leading-7 text-black/60">
-                  Looking for premium Basmati rice and Shakti Foods products?
-                </p>
-
-                <a
-                  href="https://shaktifoodsus.com"
-                  className="
-                    mt-6
-                    inline-flex
-                    min-h-[52px]
-                    items-center
-                    justify-center
-                    gap-3
-                    rounded-full
-                    border
-                    border-black
-                    px-5
-                    text-sm
-                    font-black
-                    transition
-                    duration-300
-                    hover:bg-black
-                    hover:text-white
-                  "
-                >
-                  <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-white">
-                    <Image
-                      src="/images/logo-shakti.png"
-                      alt=""
-                      fill
-                      sizes="32px"
-                      className="object-contain p-[2px]"
-                    />
-                  </span>
-
-                  <span>Visit Shakti Foods</span>
-
-                  <span aria-hidden="true">→</span>
-                </a>
+                <ul className="mt-6 grid gap-4 text-[16px] text-black/65">
+                  <li>
+                    <a href={contact.phoneHref} className="inline-flex items-center gap-2.5 transition hover:text-black">
+                      <Phone size={17} aria-hidden="true" className="shrink-0 text-[#2f6b1f]" />
+                      {contact.phone}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={contact.whatsappHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2.5 transition hover:text-black"
+                    >
+                      <MessageCircle size={17} aria-hidden="true" className="shrink-0 text-[#2f6b1f]" />
+                      WhatsApp
+                    </a>
+                  </li>
+                  <li>
+                    <a href={contact.emailHref} className="inline-flex min-w-0 items-center gap-2.5 break-all transition hover:text-black">
+                      <Mail size={17} aria-hidden="true" className="shrink-0 text-[#2f6b1f]" />
+                      {contact.email}
+                    </a>
+                  </li>
+                  <li className="text-[14px] leading-6 text-black/50">
+                    {contact.hours}
+                    <br />
+                    {contact.location}
+                  </li>
+                </ul>
               </div>
             </div>
           </div>

@@ -25,6 +25,10 @@ const links = [
   {
     href: "/ecoware/sustainability",
     label: "Sustainability"
+  },
+  {
+    href: "/ecoware/contact",
+    label: "Contact"
   }
 ];
 
