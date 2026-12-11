@@ -70,13 +70,13 @@ export default async function EcowareProductsPage({ searchParams }) {
             mx-auto
             max-w-[1440px]
             px-5
-            pb-10
+            pb-6
             pt-[100px]
             sm:px-8
-            sm:pb-12
+            sm:pb-7
             sm:pt-[112px]
             lg:px-12
-            lg:pb-14
+            lg:pb-8
             lg:pt-[110px]
           "
         >
@@ -199,11 +199,14 @@ export default async function EcowareProductsPage({ searchParams }) {
             mx-auto
             max-w-[1440px]
             px-5
-            py-10
+            pb-10
+            pt-6
             sm:px-8
-            sm:py-12
+            sm:pb-12
+            sm:pt-7
             lg:px-12
-            lg:py-16
+            lg:pb-16
+            lg:pt-8
           "
         >
           {/* Product count */}
