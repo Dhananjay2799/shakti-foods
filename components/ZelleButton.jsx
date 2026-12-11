@@ -15,7 +15,33 @@ import { trackEvent } from "@/lib/analytics";
  * orderLines   e.g. ["1 × Shakti Foods Premium Basmati Rice – 20 lb"]
  * details      extra lines for the WhatsApp message, e.g. { Name: "…" }
  * className    shape and padding to match the page's card button
+ * storefront   "shakti_foods" or "ecoware": the pop-up's look and the
+ *              store named in the WhatsApp message
  */
+
+// Pop-up look per store. The Zelle button itself stays Zelle purple.
+const THEMES = {
+  shakti_foods: {
+    brandName: site.name,
+    dialog: "rounded-2xl",
+    title: "text-xl font-bold",
+    amountBox: "rounded-xl bg-[#F4EEFD]",
+    amountLabel: "text-[#6D1ED4]",
+    box: "rounded-xl",
+    primary: "rounded-xl bg-[#128C4B] hover:bg-[#0E733D]",
+    secondary: "rounded-xl"
+  },
+  ecoware: {
+    brandName: "Simpli Ecoware",
+    dialog: "rounded-[1.75rem]",
+    title: "font-display text-2xl font-bold",
+    amountBox: "rounded-2xl bg-[#f1f8f1]",
+    amountLabel: "text-[#27802f]",
+    box: "rounded-2xl",
+    primary: "rounded-full bg-[#27802f] hover:bg-[#1f6a26]",
+    secondary: "rounded-full"
+  }
+};
 
 function money(cents) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cents / 100);
@@ -52,8 +78,10 @@ export default function ZelleButton({
   orderLines = [],
   details = {},
   className = "rounded-xl py-3.5",
-  disabled = false
+  disabled = false,
+  storefront = "shakti_foods"
 }) {
+  const theme = THEMES[storefront] || THEMES.shakti_foods;
   const dialogRef = useRef(null);
   const [open, setOpen] = useState(false);
 
@@ -78,7 +106,7 @@ export default function ZelleButton({
   const amount = amountCents > 0 ? money(amountCents) : "";
 
   const message = [
-    `Hi ${site.name}, I paid${amount ? ` ${amount}` : ""} by Zelle.`,
+    `Hi ${theme.brandName}, I paid${amount ? ` ${amount}` : ""} by Zelle.`,
     ...(orderLines.length ? ["", "Order:", ...orderLines] : []),
     ...Object.entries(details)
       .filter(([, value]) => String(value || "").trim())
@@ -87,7 +115,10 @@ export default function ZelleButton({
 
   function openDetails() {
     setOpen(true);
-    trackEvent("zelle_details_opened", amountCents > 0 ? { currency: "USD", value: amountCents / 100 } : {});
+    trackEvent("zelle_details_opened", {
+      storefront,
+      ...(amountCents > 0 ? { currency: "USD", value: amountCents / 100 } : {})
+    });
   }
 
   return (
@@ -117,11 +148,11 @@ export default function ZelleButton({
           }
         }}
         aria-labelledby="zelle-title"
-        className="w-[min(92vw,420px)] max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-0 text-black shadow-xl backdrop:bg-black/50"
+        className={`w-[min(92vw,420px)] max-h-[92vh] overflow-y-auto bg-white p-0 text-black shadow-xl backdrop:bg-black/50 ${theme.dialog}`}
       >
         <div className="p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
-            <h2 id="zelle-title" className="text-xl font-bold">
+            <h2 id="zelle-title" className={theme.title}>
               Pay with Zelle
             </h2>
             <button
@@ -135,8 +166,8 @@ export default function ZelleButton({
           </div>
 
           {amount ? (
-            <div className="mt-4 rounded-xl bg-[#F4EEFD] px-4 py-3 text-center">
-              <div className="text-xs font-bold uppercase tracking-[.14em] text-[#6D1ED4]">Amount to send</div>
+            <div className={`mt-4 px-4 py-3 text-center ${theme.amountBox}`}>
+              <div className={`text-xs font-bold uppercase tracking-[.14em] ${theme.amountLabel}`}>Amount to send</div>
               <div className="mt-1 text-3xl font-extrabold tabular-nums">{amount}</div>
             </div>
           ) : null}
@@ -149,13 +180,13 @@ export default function ZelleButton({
                 alt={`Zelle QR code for ${ZELLE.name}`}
                 width={208}
                 height={208}
-                className="h-52 w-52 rounded-xl border border-black/10 object-contain p-2"
+                className={`h-52 w-52 border border-black/10 object-contain p-2 ${theme.box}`}
               />
               <figcaption className="mt-2 text-xs text-black/60">Scan with your bank&apos;s app</figcaption>
             </figure>
           ) : null}
 
-          <dl className="mt-4 divide-y divide-black/10 rounded-xl border border-black/10">
+          <dl className={`mt-4 divide-y divide-black/10 border border-black/10 ${theme.box}`}>
             <div className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
                 <dt className="text-xs font-semibold text-black/55">Send to</dt>
@@ -187,14 +218,14 @@ export default function ZelleButton({
               href={whatsappLink(message)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#128C4B] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0E733D]"
+              className={`inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold text-white transition ${theme.primary}`}
             >
               <MessageCircle size={18} aria-hidden="true" />
               Send my order on WhatsApp
             </a>
             <a
               href={`tel:${site.phoneRaw}`}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-black/15 px-5 py-3 text-sm font-bold text-black transition hover:bg-black/5"
+              className={`inline-flex items-center justify-center gap-2 border border-black/15 px-5 py-3 text-sm font-bold text-black transition hover:bg-black/5 ${theme.secondary}`}
             >
               <Phone size={16} aria-hidden="true" />
               Call {site.phone}

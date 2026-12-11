@@ -64,8 +64,7 @@ export default function CheckoutPageContent({
     !isEcoware && isPayPalCheckoutVisible();
 
   // Zelle: details pop-up only (components/ZelleButton.jsx, lib/zelle.js).
-  const showZelle =
-    !isEcoware && isZelleConfigured();
+  const showZelle = isZelleConfigured();
 
   const productsHref =
     isEcoware
@@ -1414,6 +1413,7 @@ export default function CheckoutPageContent({
 
                     {showZelle ? (
                       <ZelleButton
+                        storefront={storefront}
                         amountCents={
                           pricingReady
                             ? Math.round(estimate.total * 100)
