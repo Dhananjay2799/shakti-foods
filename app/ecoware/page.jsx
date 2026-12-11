@@ -5,6 +5,7 @@ import {
   PUBLIC_STOREFRONTS
 } from "@/lib/storefront-products";
 import { displayTitle, packSummary } from "@/lib/ecoware-product-text";
+import EcowareShopByUse from "@/components/ecoware/EcowareShopByUse";
 
 // Its own title: as the root page of this folder it would otherwise get the
 // Shakti Foods title template ("Simpli Ecoware | Shakti Foods").
@@ -13,7 +14,9 @@ export const metadata = {
     absolute: "Simpli Ecoware | Compostable Plates, Bowls & Trays"
   },
   description:
-    "Simpli Ecoware compostable plates, bowls, trays and food-service packaging made from sugarcane bagasse, for homes, restaurants, caterers and events across the US."
+    "Simpli Ecoware compostable plates, bowls, trays and food-service packaging made from sugarcane bagasse, for homes, restaurants, caterers and events across the US.",
+  // Clean address on the Ecoware domain (base set in app/ecoware/layout.jsx).
+  alternates: { canonical: "/" }
 };
 
 /* =========================================================
@@ -262,7 +265,7 @@ export default async function EcowareHomePage() {
 
             <div className="mt-9 flex flex-wrap gap-3">
               <Link
-                href="/ecoware/products"
+                href="/products"
                 className="
                   inline-flex min-h-[54px]
                   items-center justify-center
@@ -280,7 +283,7 @@ export default async function EcowareHomePage() {
               </Link>
 
               <Link
-                href="/ecoware#wholesale"
+                href="/#wholesale"
                 className="
                   inline-flex min-h-[54px]
                   items-center justify-center
@@ -448,7 +451,7 @@ export default async function EcowareHomePage() {
             </div>
 
             <Link
-              href="/ecoware/products"
+              href="/products"
               className="
                 flex
                 h-[46px]
@@ -518,7 +521,7 @@ export default async function EcowareHomePage() {
                       product.productId ||
                       product.slug
                     }
-                    href={`/ecoware/products/${product.slug}`}
+                    href={`/products/${product.slug}`}
                     className="
                       group
                       flex
@@ -708,6 +711,12 @@ export default async function EcowareHomePage() {
       </section>
 
       {/* =====================================================
+          SHOP BY USE (restaurants, catering, events, home)
+      ===================================================== */}
+
+      <EcowareShopByUse products={products} />
+
+      {/* =====================================================
           WHOLESALE
       ===================================================== */}
 
@@ -777,7 +786,7 @@ export default async function EcowareHomePage() {
             </p>
 
             <Link
-              href="/ecoware/wholesale/quote"
+              href="/wholesale/quote"
               className="
                 mt-8
                 flex
@@ -870,7 +879,7 @@ export default async function EcowareHomePage() {
               </p>
 
               <Link
-                href="/ecoware/sample-requests"
+                href="/sample-requests"
                 className="
                   mt-8
                   flex

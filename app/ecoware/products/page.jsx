@@ -31,7 +31,9 @@ function formatPrice(value) {
 export const metadata = {
   title: "Products",
   description:
-    "Shop sustainable Simpli Ecoware plates, bowls, trays and food-service packaging."
+    "Shop sustainable Simpli Ecoware plates, bowls, trays and food-service packaging.",
+  // Clean address on the Ecoware domain (base set in app/ecoware/layout.jsx).
+  alternates: { canonical: "/products" }
 };
 
 /* =====================================================
@@ -132,7 +134,7 @@ export default async function EcowareProductsPage({ searchParams }) {
 
           <div className="mt-8 flex flex-wrap gap-2.5">
             <Link
-              href="/ecoware/products"
+              href="/products"
               className={`
                 flex
                 h-[42px]
@@ -165,7 +167,7 @@ export default async function EcowareProductsPage({ searchParams }) {
                     category.category_id ||
                     category.slug
                   }
-                  href={`/ecoware/products?category=${encodeURIComponent(
+                  href={`/products?category=${encodeURIComponent(
                     category.slug
                   )}`}
                   className={`
@@ -226,7 +228,7 @@ export default async function EcowareProductsPage({ searchParams }) {
 
             {selectedCategory && (
               <Link
-                href="/ecoware/products"
+                href="/products"
                 className="text-[12px] font-black underline underline-offset-4"
               >
                 Clear filter
@@ -258,7 +260,7 @@ export default async function EcowareProductsPage({ searchParams }) {
                       product.product_id ||
                       product.slug
                     }
-                    href={`/ecoware/products/${product.slug}`}
+                    href={`/products/${product.slug}`}
                     className="
                       group
                       flex
@@ -526,7 +528,7 @@ export default async function EcowareProductsPage({ searchParams }) {
               </p>
 
               <Link
-                href="/ecoware/products"
+                href="/products"
                 className="
                   mt-6
                   inline-flex

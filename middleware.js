@@ -19,6 +19,98 @@ const SHAKTI_PUBLIC_HOSTS = new Set(["shaktifoodsus.com", "www.shaktifoodsus.com
 // Simpli Ecoware pages that Google has tried on the Shakti Foods address.
 const ECOWARE_ONLY_PATHS = new Set(["/sustainability", "/sample-requests"]);
 
+/*
+ * Simpli Ecoware addresses are clean (simpliecoware.com/products), and the
+ * pages live in app/ecoware (route /ecoware/products). Paths that are never
+ * Ecoware pages, so they are never mapped: API, admin, sign-in, Next.js
+ * files, and the files in public/ (keep in sync with its folders).
+ */
+const NON_PAGE_PREFIXES = [
+  "/api",
+  "/admin",
+  "/auth",
+  "/_next",
+  "/images",
+  "/icons",
+  "/videos",
+  "/nature",
+];
+
+function startsWithAny(pathname, prefixes) {
+  return prefixes.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
+function isEcowareRoute(pathname) {
+  return pathname === "/ecoware" || pathname.startsWith("/ecoware/");
+}
+
+/** "/ecoware/products" -> "/products", "/ecoware" -> "/". */
+function cleanEcowarePath(pathname) {
+  return pathname === "/ecoware" ? "/" : pathname.slice("/ecoware".length);
+}
+
+/** "/products" -> "/ecoware/products", "/" -> "/ecoware". */
+function ecowareRouteFor(pathname) {
+  return pathname === "/" ? "/ecoware" : `/ecoware${pathname}`;
+}
+
+/*
+ * /wholesale/quote?token=... is the page where a customer answers a quote
+ * (app/wholesale/quote, both stores). Without a token, on the Ecoware site,
+ * /wholesale/quote is the Ecoware wholesale inquiry form.
+ */
+function isQuoteResponse(request) {
+  return (
+    request.nextUrl.pathname === "/wholesale/quote" &&
+    request.nextUrl.searchParams.has("token")
+  );
+}
+
+function isReadRequest(request) {
+  return request.method === "GET" || request.method === "HEAD";
+}
+
+/*
+ * Previews and localhost have no Ecoware domain: the Ecoware pages are
+ * opened at /ecoware/... there. Their links are clean ("/products"), so a
+ * click from an Ecoware page would land on the Shakti Foods page. When the
+ * page the click came from (Referer, same host) is an Ecoware page, send the
+ * request to the Ecoware route instead. Typed addresses (no Referer) and
+ * clicks from Shakti pages are untouched.
+ */
+function ecowareRouteForPreviewClick(request) {
+  const { pathname } = request.nextUrl;
+
+  if (
+    !isReadRequest(request) ||
+    isEcowareRoute(pathname) ||
+    startsWithAny(pathname, NON_PAGE_PREFIXES) ||
+    isQuoteResponse(request)
+  ) {
+    return null;
+  }
+
+  const referer = request.headers.get("referer");
+
+  if (!referer) {
+    return null;
+  }
+
+  try {
+    const from = new URL(referer);
+
+    if (from.host !== request.headers.get("host") || !isEcowareRoute(from.pathname)) {
+      return null;
+    }
+  } catch {
+    return null;
+  }
+
+  return ecowareRouteFor(pathname);
+}
+
 /**
  * On shaktifoodsus.com, the Ecoware page a request is really for
  * ("/ecoware/about" -> "/about"), or null. Those pages live on the
@@ -89,59 +181,60 @@ export async function middleware(request) {
     return updateSession(request);
   }
 
-  // Exact exception for the customer quote response page so it serves directly
-  // from app/(storefront)/wholesale/quote/page.js without being rewritten to /ecoware/wholesale/quote.
-  if (pathname === "/wholesale/quote") {
-    return NextResponse.next();
-  }
-
   const hostname = (request.headers.get("host") || "")
     .split(":")[0]
     .toLowerCase();
 
   const isEcowareHost = ECOWARE_HOSTS.has(hostname);
 
+  // The customer quote response page answers on every website.
+  if (isQuoteResponse(request)) {
+    return NextResponse.next();
+  }
+
   if (!isEcowareHost) {
+    // Previews / localhost: keep clicks from Ecoware pages on Ecoware.
+    if (!SHAKTI_PUBLIC_HOSTS.has(hostname)) {
+      const previewRoute = ecowareRouteForPreviewClick(request);
+
+      if (previewRoute) {
+        const url = request.nextUrl.clone();
+        url.pathname = previewRoute;
+
+        return NextResponse.redirect(url, 307);
+      }
+    }
+
     return NextResponse.next();
   }
 
-  // Shared routes must remain exactly where they are.
-  const sharedPrefixes = [
-    "/api",
-    "/cart",
-    "/checkout",
-    "/admin",
-    "/auth",
-    "/_next",
-    // Files in public/ (keep in sync with its folders): on the Ecoware
-    // website these must not become /ecoware/... (that's a 404).
-    "/images",
-    "/icons",
-    "/videos",
-    "/nature",
-  ];
+  // ---- Simpli Ecoware domain ----
 
-  const isSharedRoute = sharedPrefixes.some(
-    (prefix) =>
-      pathname === prefix || pathname.startsWith(`${prefix}/`)
-  );
+  // Old /ecoware/... addresses (links, emails, Google) -> the clean address.
+  // Only for page views: a form posted from a page opened before this
+  // change still reaches its route.
+  if (isEcowareRoute(pathname)) {
+    if (!isReadRequest(request)) {
+      return NextResponse.next();
+    }
 
-  if (isSharedRoute) {
+    // Built from the allow-listed Ecoware hostname (always https).
+    const url = new URL(
+      `${cleanEcowarePath(pathname)}${search}`,
+      `https://${hostname}`
+    );
+
+    return NextResponse.redirect(url, 301);
+  }
+
+  // API, admin, sign-in and files stay exactly where they are.
+  if (startsWithAny(pathname, NON_PAGE_PREFIXES)) {
     return NextResponse.next();
   }
 
-  // Avoid rewriting something that is already under /ecoware.
-  if (pathname === "/ecoware" || pathname.startsWith("/ecoware/")) {
-    return NextResponse.next();
-  }
-
+  // Every other address is an Ecoware page, including /cart and /checkout.
   const url = request.nextUrl.clone();
-
-  if (pathname === "/") {
-    url.pathname = "/ecoware";
-  } else {
-    url.pathname = `/ecoware${pathname}`;
-  }
+  url.pathname = ecowareRouteFor(pathname);
 
   return NextResponse.rewrite(url);
 }

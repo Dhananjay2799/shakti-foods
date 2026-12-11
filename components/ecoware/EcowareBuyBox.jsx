@@ -194,7 +194,7 @@ export default function EcowareBuyBox({ product, availableStock = 0, packCount =
 
         {inCart > 0 ? (
           <Link
-            href="/ecoware/cart"
+            href="/cart"
             className={`mt-5 w-full px-7 py-4 text-lg ${buttonClass}`}
             style={{ backgroundColor: GREEN }}
           >
@@ -241,7 +241,7 @@ export default function EcowareBuyBox({ product, availableStock = 0, packCount =
           </span>
           {inCart > 0 ? (
             <Link
-              href="/ecoware/cart"
+              href="/cart"
               className={`ml-auto px-6 py-3 text-base ${buttonClass}`}
               style={{ backgroundColor: GREEN }}
             >

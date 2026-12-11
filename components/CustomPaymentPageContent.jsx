@@ -45,7 +45,8 @@ function money(cents) {
  */
 export default function CustomPaymentPageContent({ storefront = "shakti_foods" }) {
   const isEcoware = storefront === "ecoware";
-  const prefix = isEcoware ? "/ecoware" : "";
+  // Links are the same on both websites (Ecoware addresses are clean).
+  const prefix = "";
   const brandName = isEcoware ? "Simpli Ecoware" : "Shakti Foods";
   // Same rule as the cart checkout (see CheckoutPageContent).
   const showPayPal = !isEcoware && isPayPalCheckoutVisible();

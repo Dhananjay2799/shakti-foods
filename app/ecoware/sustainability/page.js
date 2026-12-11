@@ -16,7 +16,9 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Sustainability",
   description:
-    "Learn about Simpli Ecoware sugarcane bagasse products, how they perform, and how to dispose of them responsibly."
+    "Learn about Simpli Ecoware sugarcane bagasse products, how they perform, and how to dispose of them responsibly.",
+  // Clean address on the Ecoware domain (base set in app/ecoware/layout.jsx).
+  alternates: { canonical: "/sustainability" }
 };
 
 function getSection(sections, key) {
@@ -185,7 +187,7 @@ export default async function SustainabilityPage() {
 
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Link
-                    href="/ecoware/products"
+                    href="/products"
                     className="inline-flex items-center gap-2 rounded-full bg-black px-6 py-3.5 text-sm font-bold text-white transition hover:bg-black/80"
                   >
                     Shop Simpli Ecoware
@@ -201,7 +203,7 @@ export default async function SustainabilityPage() {
                     </a>
                   ) : (
                     <Link
-                      href="/ecoware/sample-requests"
+                      href="/sample-requests"
                       className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-[#f7f3ea] px-6 py-3.5 text-sm font-bold text-black transition hover:bg-white"
                     >
                       Request Free Samples
@@ -650,7 +652,7 @@ export default async function SustainabilityPage() {
               </p>
 
               <Link
-                href="/ecoware/products"
+                href="/products"
                 className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-bold text-black transition hover:bg-[#f2eadc]"
               >
                 Shop Simpli Ecoware

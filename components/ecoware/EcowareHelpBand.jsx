@@ -27,7 +27,7 @@ export default function EcowareHelpBand({ contact }) {
           </h2>
           <p className="mt-1 text-[13px] leading-5 text-black/60">
             Talk to us {contact.hours.replace(" (Eastern Time)", " Eastern")}.{" "}
-            <Link href="/ecoware/contact" className="font-semibold text-black underline-offset-2 hover:underline">
+            <Link href="/contact" className="font-semibold text-black underline-offset-2 hover:underline">
               All contact options
             </Link>
           </p>

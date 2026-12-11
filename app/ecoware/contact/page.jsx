@@ -24,7 +24,9 @@ import { getEcowareContact } from "@/lib/ecoware-contact";
 export const metadata = {
   title: "Contact Us",
   description:
-    "Contact Simpli Ecoware by phone, WhatsApp or email about compostable plates, bowls, trays, orders, free samples and wholesale pricing."
+    "Contact Simpli Ecoware by phone, WhatsApp or email about compostable plates, bowls, trays, orders, free samples and wholesale pricing.",
+  // Clean address on the Ecoware domain (base set in app/ecoware/layout.jsx).
+  alternates: { canonical: "/contact" }
 };
 
 const GREEN = "#1f4d2b";
@@ -62,25 +64,25 @@ export default function EcowareContactPage() {
     {
       title: "Bulk & wholesale pricing",
       text: "Tell us what you need and how much. We'll send a custom quote.",
-      href: "/ecoware/wholesale/quote",
+      href: "/wholesale/quote",
       Icon: Building2
     },
     {
       title: "Free samples",
       text: "Try our plates, bowls and trays before a larger order.",
-      href: "/ecoware/sample-requests",
+      href: "/sample-requests",
       Icon: Sprout
     },
     {
       title: "Order help",
       text: "Shipping, delivery times, payments and other questions.",
-      href: "/ecoware/faq",
+      href: "/faq",
       Icon: LifeBuoy
     },
     {
       title: "Pay an invoice",
       text: "Pay a quote or an agreed amount by card or Zelle.",
-      href: "/ecoware/checkout/custom-amount",
+      href: "/checkout/custom-amount",
       Icon: Receipt
     }
   ];

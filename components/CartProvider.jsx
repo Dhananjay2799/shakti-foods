@@ -16,7 +16,7 @@ const CartContext = createContext(null);
 
 const CART_PAGES = {
   shakti_foods: "/cart",
-  ecoware: "/ecoware/cart"
+  ecoware: "/cart"
 };
 
 export function CartProvider({ children }) {

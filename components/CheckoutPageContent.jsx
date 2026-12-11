@@ -67,17 +67,11 @@ export default function CheckoutPageContent({
   // Zelle: details pop-up only (components/ZelleButton.jsx, lib/zelle.js).
   const showZelle = isZelleConfigured();
 
-  const productsHref =
-    isEcoware
-      ? "/ecoware/products"
-      : "/products";
+  // Same addresses on both websites (Ecoware's are clean too).
+  const productsHref = "/products";
 
   // Pay an invoice or agreed price without products in the cart.
-  const customAmountHref =
-    isEcoware ||
-    pageStorefront === "ecoware"
-      ? "/ecoware/checkout/custom-amount"
-      : "/checkout/custom-amount";
+  const customAmountHref = "/checkout/custom-amount";
 
   const [
     customerDetails,
@@ -778,11 +772,10 @@ export default function CheckoutPageContent({
         }
       );
 
-      // Ecoware orders confirm on the Ecoware-branded success page.
+      // Each store's own success page (the Ecoware domain maps
+      // /checkout/success to its Ecoware-branded page).
       window.location.assign(
-        `${
-          isEcoware ? "/ecoware" : ""
-        }/checkout/success?orderId=${encodeURIComponent(
+        `/checkout/success?orderId=${encodeURIComponent(
           result.orderId
         )}&payment=paypal`
       );
@@ -903,8 +896,7 @@ export default function CheckoutPageContent({
         stickyTop: "lg:top-28"
       };
 
-  const policyPrefix =
-    isEcoware ? "/ecoware" : "";
+  const policyPrefix = "";
 
   const busy =
     loading || paypalLoading;

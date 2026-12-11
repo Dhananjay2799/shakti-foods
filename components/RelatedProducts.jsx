@@ -5,8 +5,8 @@ import Link from "next/link";
 import { formatPrice } from "@/lib/data";
 
 /*
- * basePath lets Simpli Ecoware reuse this section with its own links
- * ("/ecoware"). The default "" keeps Shakti Foods links unchanged.
+ * basePath: a prefix for the product links ("" for both stores; Simpli
+ * Ecoware addresses are clean, see lib/storefront-config.js).
  */
 export default function RelatedProducts({
   products = [],

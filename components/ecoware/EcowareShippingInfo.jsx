@@ -34,7 +34,7 @@ export default function EcowareShippingInfo() {
           <span className="font-semibold text-[#2f6b1f]">free over {money(rates.freeAboveCents)}</span>.
         </>
       ),
-      href: "/ecoware/shipping",
+      href: "/shipping",
       label: "Shipping policy"
     },
     {
@@ -57,7 +57,7 @@ export default function EcowareShippingInfo() {
           We pay return shipping.
         </>
       ),
-      href: "/ecoware/returns",
+      href: "/returns",
       label: "Returns policy"
     }
   ].filter(Boolean);

@@ -7,27 +7,27 @@ import { useState } from "react";
 
 const links = [
   {
-    href: "/ecoware",
+    href: "/",
     label: "Home"
   },
   {
-    href: "/ecoware/products",
+    href: "/products",
     label: "Products"
   },
   {
-    href: "/ecoware#wholesale",
+    href: "/#wholesale",
     label: "Wholesale"
   },
   {
-    href: "/ecoware/about",
+    href: "/about",
     label: "About"
   },
   {
-    href: "/ecoware/sustainability",
+    href: "/sustainability",
     label: "Sustainability"
   },
   {
-    href: "/ecoware/contact",
+    href: "/contact",
     label: "Contact"
   }
 ];
