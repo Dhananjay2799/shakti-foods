@@ -133,9 +133,16 @@ export default function ProductReviews({
 
   productName,
 
-  reviews = []
+  reviews = [],
+
+  // true: the form stays closed behind a "Write a review" button
+  // until the shopper asks for it (used on Simpli Ecoware).
+  collapseForm = false
 
 }) {
+
+  const [formOpen, setFormOpen] =
+    useState(!collapseForm);
 
   const [customerName, setCustomerName] =
 
@@ -196,6 +203,8 @@ export default function ProductReviews({
 
       if (token) {
         setReviewToken(token.slice(0, 1000));
+        // Came from the review email: open the form right away.
+        setFormOpen(true);
       }
     } catch {
       // No code in the address.
@@ -589,7 +598,12 @@ export default function ProductReviews({
 
                             month: "short",
 
-                            day: "numeric"
+                            day: "numeric",
+
+                            // Same time zone on the server and in the
+                            // browser, so the date never differs (that
+                            // mismatch broke hydration on the page).
+                            timeZone: "America/New_York"
 
                           }
 
@@ -625,7 +639,30 @@ export default function ProductReviews({
 
         <div>
 
-          <div className="rounded-[1.75rem] bg-[#f8f4ed] p-5 md:p-7">
+          {!formOpen ? (
+            <div className="rounded-[1.75rem] bg-[#f8f4ed] p-5 md:p-7">
+              <div className="text-xs font-black uppercase tracking-[.18em] text-black/45">
+                Share Your Experience
+              </div>
+              <h3 className="mt-2 font-display text-2xl font-bold md:text-3xl">
+                Bought this product?
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-black/55">
+                Tell other buyers how it worked for you.
+              </p>
+              <button
+                type="button"
+                onClick={() => setFormOpen(true)}
+                aria-controls="review-form"
+                aria-expanded="false"
+                className="mt-5 inline-flex min-h-[48px] items-center justify-center rounded-full bg-black px-6 text-sm font-bold text-white transition hover:bg-[#333333]"
+              >
+                Write a review
+              </button>
+            </div>
+          ) : (
+
+          <div id="review-form" className="rounded-[1.75rem] bg-[#f8f4ed] p-5 md:p-7">
 
 
 
@@ -943,6 +980,8 @@ export default function ProductReviews({
 
 
           </div>
+
+          )}
 
         </div>
 

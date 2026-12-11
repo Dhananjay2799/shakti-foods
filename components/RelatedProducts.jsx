@@ -83,6 +83,14 @@ export default function RelatedProducts({
                     {product.name}
                   </h3>
 
+                  {/* Optional second line, e.g. "50 trays · $0.40 each"
+                      (Simpli Ecoware); Shakti Foods products have none. */}
+                  {product.detail ? (
+                    <p className="mt-1 text-sm font-semibold text-black/55">
+                      {product.detail}
+                    </p>
+                  ) : null}
+
                   <div className="mt-4 flex items-center justify-between gap-3">
                     <span className="font-bold text-black">
                       {formatPrice(product.unitPrice)}

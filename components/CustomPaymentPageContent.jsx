@@ -714,6 +714,7 @@ export default function CustomPaymentPageContent({ storefront = "shakti_foods" }
               Back to checkout
             </Link>
             <SectionHeading
+              as="h1"
               eyebrow={brandName}
               title="Pay a Custom Amount"
               text="Paying an invoice or a price we agreed on? Enter the amount below and pay securely by card. No cart needed."

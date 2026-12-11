@@ -14,7 +14,7 @@ import { createSupabaseAdmin } from "@/lib/supabase-admin";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Sustainability | Simpli Ecoware",
+  title: "Sustainability",
   description:
     "Learn about Simpli Ecoware sugarcane bagasse products, product performance, responsible disposal guidance, and certification transparency."
 };
