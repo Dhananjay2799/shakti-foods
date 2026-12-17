@@ -61,9 +61,6 @@ export default async function WholesalePage({
     notFound();
   }
 
-  if (storefront.id !== "ecoware") {
-    notFound();
-  }
 
   const basePath = `/admin/${storefront.slug}`;
 
