@@ -400,6 +400,8 @@ export default async function EcowareProductPage({ params }) {
 
   // Sold Out in admin (product.soldOut) counts too, not just the stock count.
   const inStock = availableQuantity > 0 && product.soldOut !== true;
+  // "Limited Stock" set in admin (still for sale; Sold Out wins).
+  const limitedStock = inStock && product.limitedStock === true;
   const price = Number(product.unitPrice || 0);
 
   const {
@@ -524,11 +526,16 @@ export default async function EcowareProductPage({ params }) {
                 {/* Stock (phones; desktop shows it with the price) */}
                 <span
                   className={`mt-2 inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold lg:hidden ${
-                    inStock ? "text-black" : "text-black/55"
+                    limitedStock ? "text-[#9a5b00]" : inStock ? "text-black" : "text-black/55"
                   }`}
                 >
-                  <span className={`h-2 w-2 rounded-full ${inStock ? "bg-[#4c9a2a]" : "bg-black/30"}`} aria-hidden="true" />
-                  {inStock ? "In stock" : "Sold out"}
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      limitedStock ? "bg-[#e8a317]" : inStock ? "bg-[#4c9a2a]" : "bg-black/30"
+                    }`}
+                    aria-hidden="true"
+                  />
+                  {limitedStock ? "Limited stock" : inStock ? "In stock" : "Sold out"}
                 </span>
               </div>
 
@@ -560,6 +567,7 @@ export default async function EcowareProductPage({ params }) {
                   storefront: "ecoware"
                 }}
                 availableStock={inStock ? availableQuantity : 0}
+                limitedStock={limitedStock}
                 packCount={packCount}
                 unit={unit}
               />

@@ -37,6 +37,14 @@ export default function ProductCard({
       (!inventoryActive || availableStock <= 0)) ||
     product.soldOut === true;
 
+  // "Limited Stock" set in admin (still for sale): live stock when loaded,
+  // otherwise the page data.
+  const isLimitedStock =
+    !isOutOfStock &&
+    (inventoryItem
+      ? inventoryItem.limited_stock === true
+      : product.limitedStock === true);
+
   const isLowStock =
     Boolean(inventoryItem) &&
     availableStock > 0 &&
@@ -403,7 +411,11 @@ export default function ProductCard({
       <div className="mt-2 min-h-[20px]">
         {/* Stock from the page data first, then live stock (no
             "Checking stock..." text: Google showed it in search). */}
-        {isOutOfStock ? null : isLowStock ? (
+        {isOutOfStock ? null : isLimitedStock ? (
+          <span className="inline-flex rounded-full bg-[#fff1d6] px-2 py-1 text-[9px] font-bold text-[#a15c00]">
+            Limited Stock{isLowStock ? ` · Only ${availableStock} left` : ""}
+          </span>
+        ) : isLowStock ? (
           <span className="text-[10px] font-bold text-[#b56a00]">
             Only {availableStock} left
           </span>

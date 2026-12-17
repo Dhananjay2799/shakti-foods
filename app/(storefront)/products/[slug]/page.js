@@ -323,9 +323,12 @@ export default async function ProductPage({ params }) {
           "@type": "Offer",
           priceCurrency: product.currency || "USD",
           price: product.unitPrice,
+          // "Limited Stock" in admin -> LimitedAvailability (still for sale).
           availability:
             availableStock > 0 && product.soldOut !== true
-              ? "https://schema.org/InStock"
+              ? product.limitedStock === true
+                ? "https://schema.org/LimitedAvailability"
+                : "https://schema.org/InStock"
               : "https://schema.org/OutOfStock",
           url: `${site.baseUrl}/products/${product.slug}`,
           // Our checkout shipping rates and Returns Policy (lib/structured-data.js).

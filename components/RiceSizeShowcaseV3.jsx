@@ -55,6 +55,17 @@ function ShowcasePrice({ product, className = "", size = "text-[18px]" }) {
   );
 }
 
+/* "Limited Stock" set in admin (still for sale). */
+function LimitedStockTag({ className = "" }) {
+  return (
+    <span
+      className={`flex w-fit items-center rounded-full bg-[#fff1d6] px-2 py-0.5 text-[10px] font-bold text-[#a15c00] ${className}`}
+    >
+      Limited Stock
+    </span>
+  );
+}
+
 /* =========================================================
    DESKTOP & MOBILE BENEFITS
 ========================================================= */
@@ -137,6 +148,13 @@ function RiceProductCard({
     (Boolean(inventoryItem) &&
       (!inventoryActive || availableStock <= 0)) ||
     product.soldOut === true;
+
+  // "Limited Stock" set in admin (still for sale).
+  const isLimitedStock =
+    !isOutOfStock &&
+    (inventoryItem
+      ? inventoryItem.limited_stock === true
+      : product.limitedStock === true);
 
   const canAddToCart =
     !loading &&
@@ -245,6 +263,7 @@ function RiceProductCard({
         </p>
 
         <div className="mt-auto pt-3">
+          {isLimitedStock ? <LimitedStockTag className="mb-1.5" /> : null}
           <ShowcasePrice product={product} size="text-[18px]" />
 
           <button
@@ -325,6 +344,13 @@ function MobileProductCard({
     (Boolean(inventoryItem) &&
       (!inventoryActive || availableStock <= 0)) ||
     product.soldOut === true;
+
+  // "Limited Stock" set in admin (still for sale).
+  const isLimitedStock =
+    !isOutOfStock &&
+    (inventoryItem
+      ? inventoryItem.limited_stock === true
+      : product.limitedStock === true);
 
   const canAddToCart =
     !loading &&
@@ -423,9 +449,11 @@ function MobileProductCard({
           {getProductDescription(product)}
         </p>
 
+        {isLimitedStock ? <LimitedStockTag className="mx-auto mt-2" /> : null}
+
         <ShowcasePrice
           product={product}
-          className="mt-3"
+          className={isLimitedStock ? "mt-1.5" : "mt-3"}
           size="text-[20px]"
         />
       </div>

@@ -42,6 +42,15 @@ function getStockBadge(inventory, isShaktiFoods = false) {
     };
   }
 
+  // "Limited Stock" set in admin (still for sale).
+  if (inventory.limited_stock === true && inventory.is_active !== false) {
+    return {
+      label: `Limited Stock · ${available.toLocaleString("en-US")} left`,
+      tone: "bg-amber-50 text-amber-800 ring-amber-600/25",
+      detail
+    };
+  }
+
   return {
     label: `${available.toLocaleString("en-US")} in stock`,
     tone:

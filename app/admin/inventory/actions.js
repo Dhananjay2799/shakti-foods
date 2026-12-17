@@ -245,8 +245,14 @@ export async function updateInventorySettings(
     lowStockThresholdValue
   );
 
-  const isActive =
-    formData.get("isActive") === "on";
+  // Stock status on the store: Available, Limited Stock or Sold Out
+  // (components/admin/StockStatusSelect.jsx). "isActive" is the older
+  // checkbox.
+  const hasStockStatus = formData.has("stockStatus");
+  const stockStatus = String(formData.get("stockStatus") || "");
+  const isActive = hasStockStatus
+    ? stockStatus !== "sold_out"
+    : formData.get("isActive") === "on";
 
   if (!productId) {
     throw new Error("Missing product ID.");
@@ -274,6 +280,7 @@ export async function updateInventorySettings(
     .update({
       low_stock_threshold: lowStockThreshold,
       is_active: isActive,
+      ...(hasStockStatus ? { limited_stock: stockStatus === "limited" } : {}),
       updated_at: new Date().toISOString()
     })
     .eq("product_id", productId)
@@ -281,6 +288,7 @@ export async function updateInventorySettings(
       product_id,
       low_stock_threshold,
       is_active,
+      limited_stock,
       updated_at
     `)
     .single();

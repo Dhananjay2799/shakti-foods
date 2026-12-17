@@ -45,6 +45,8 @@ export default function RelatedProducts({
             0
           );
           const inStock = availableStock > 0 && product.soldOut !== true;
+          // "Limited Stock" set in admin (still for sale).
+          const limited = inStock && product.limitedStock === true;
 
           return (
             <article
@@ -98,12 +100,16 @@ export default function RelatedProducts({
 
                     <span
                       className={`text-xs font-bold ${
-                        inStock
+                        limited
+                          ? "text-amber-700"
+                          : inStock
                           ? "text-green-700"
                           : "text-red-700"
                       }`}
                     >
-                      {inStock
+                      {limited
+                        ? "Limited Stock"
+                        : inStock
                         ? "In Stock"
                         : "Sold Out"}
                     </span>

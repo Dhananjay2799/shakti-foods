@@ -76,7 +76,8 @@ export default async function EditProductPage({
         stock_quantity,
         reserved_quantity,
         low_stock_threshold,
-        is_active
+        is_active,
+        limited_stock
       `)
       .eq("product_id", productId)
       .maybeSingle(),

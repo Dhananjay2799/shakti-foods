@@ -67,7 +67,7 @@ function Stepper({ quantity, setQuantity, max, disabled, size = "md", onDecrease
   );
 }
 
-export default function EcowareBuyBox({ product, availableStock = 0, packCount = null, unit = ["piece", "pieces"] }) {
+export default function EcowareBuyBox({ product, availableStock = 0, limitedStock = false, packCount = null, unit = ["piece", "pieces"] }) {
   const { addItem, items, increase, decrease, removeItem } = useCart();
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState("");
@@ -155,10 +155,20 @@ export default function EcowareBuyBox({ product, availableStock = 0, packCount =
   const buttonClass =
     "inline-flex items-center justify-center gap-2.5 rounded-full font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:bg-black/25";
 
+  // "Limited Stock" set in admin: still for sale, amber label.
+  const limited = inStock && limitedStock;
+
   const stock = (
-    <span className={`inline-flex items-center gap-1.5 text-sm font-semibold ${inStock ? "text-black" : "text-black/55"}`}>
-      <span className={`h-2 w-2 rounded-full ${inStock ? "bg-[#4c9a2a]" : "bg-black/30"}`} aria-hidden="true" />
-      {inStock ? "In stock" : "Sold out"}
+    <span
+      className={`inline-flex items-center gap-1.5 text-sm font-semibold ${
+        limited ? "text-[#9a5b00]" : inStock ? "text-black" : "text-black/55"
+      }`}
+    >
+      <span
+        className={`h-2 w-2 rounded-full ${limited ? "bg-[#e8a317]" : inStock ? "bg-[#4c9a2a]" : "bg-black/30"}`}
+        aria-hidden="true"
+      />
+      {limited ? "Limited stock" : inStock ? "In stock" : "Sold out"}
     </span>
   );
 

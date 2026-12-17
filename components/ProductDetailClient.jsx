@@ -146,6 +146,9 @@ export default function ProductDetailClient({
       ),
     0
   );
+  // "Limited Stock" set in admin (still for sale; Sold Out wins).
+  const limitedStock =
+    availableStock > 0 && product.soldOut !== true && product.limitedStock === true;
   const minimumAllowedQuantity =
     isSubscription
       ? subscriptionMinimumQuantity
@@ -360,7 +363,7 @@ export default function ProductDetailClient({
                             </button>
                             <span className="ml-auto whitespace-nowrap text-sm font-bold text-black">Total: {formatPrice(currentTotal)}</span>
                           </div>
-                          <p className="mt-2 text-xs text-black/60">{availableStock > 0 ? `${availableStock} available` : "Currently unavailable"}</p>
+                          <p className="mt-2 text-xs text-black/60">{limitedStock ? <span className="mr-1.5 inline-flex rounded-full bg-[#fff1d6] px-2 py-0.5 font-bold text-[#a15c00]">Limited Stock</span> : null}{availableStock > 0 ? `${availableStock} available` : "Currently unavailable"}</p>
                           {savings > 0 ? <p className="mt-1 text-right text-xs font-semibold text-green-700">Volume savings: {formatPrice(savings)}</p> : null}
                         </div>
                         {subscriptionEnabled ? (
@@ -719,6 +722,11 @@ export default function ProductDetailClient({
                         </div>
                         {availableStock > 0 ? (
                           <span className="text-sm text-black/60">
+                            {limitedStock ? (
+                              <span className="mr-2 inline-flex rounded-full bg-[#fff1d6] px-2.5 py-0.5 text-xs font-bold text-[#a15c00]">
+                                Limited Stock
+                              </span>
+                            ) : null}
                             {availableStock} available
                           </span>
                         ) : null}
