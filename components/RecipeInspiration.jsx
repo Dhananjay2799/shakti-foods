@@ -205,7 +205,7 @@ export default function RecipeInspiration() {
               xl:text-[54px]
             "
           >
-            Rice for Every
+            Rice for Every{" "}
             <span className="block text-[#d1081b]">
               Kind of Table
             </span>
@@ -293,7 +293,7 @@ export default function RecipeInspiration() {
               text-[#17120f]
             "
           >
-            Rice for Every
+            Rice for Every{" "}
             <span className="block text-[#d1081b]">
               Kind of Table
             </span>

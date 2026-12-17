@@ -28,7 +28,7 @@ function ContactItem({ icon: Icon, label, value, href }) {
       <span className="min-w-0">
         <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#f4bd4c]">
           {label}
-        </span>
+        </span>{" "}
         <span className="mt-0.5 block break-words text-[13px] leading-5 text-[#fff8ec] sm:text-[14px]">
           {value}
         </span>

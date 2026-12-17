@@ -131,10 +131,10 @@ export default function AboutPage() {
                 tracking-[-0.045em]
               "
             >
-              Rooted in Purity.
+              Rooted in Purity.{" "}
               <span className="block text-[#cf0a1c]">
                 Made for
-              </span>
+              </span>{" "}
               <span className="block text-[#cf0a1c]">
                 Togetherness.
               </span>
@@ -225,10 +225,10 @@ export default function AboutPage() {
                 xl:text-[67px]
               "
             >
-              Rooted in Purity.
+              Rooted in Purity.{" "}
               <span className="block text-[#cf0a1c]">
                 Made for
-              </span>
+              </span>{" "}
               <span className="block text-[#cf0a1c]">
                 Togetherness.
               </span>
@@ -292,7 +292,7 @@ export default function AboutPage() {
               tracking-[-0.04em]
             "
           >
-            More Than Rice.
+            More Than Rice.{" "}
             <span className="block text-[#cf0a1c]">
               A Place at the Table.
             </span>
@@ -458,7 +458,7 @@ export default function AboutPage() {
                   xl:text-[57px]
                 "
               >
-                More Than Rice.
+                More Than Rice.{" "}
                 <span className="block text-[#cf0a1c]">
                   A Place at the Table.
                 </span>

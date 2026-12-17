@@ -320,7 +320,7 @@ export default function ProductDetailClient({
                                 <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-black/20 bg-white text-black/75 shadow-sm transition group-open:rotate-180">
                                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="m6 9 6 6 6-6" /></svg>
                                 </span>
-                              </span>
+                              </span>{" "}
                               <span className="mt-1 block text-[10px] text-black/55 sm:text-xs">Volume discounts</span>
                               {sortedPriceTiers[0] ? (
                                 <span className="mt-1 block text-[10px] font-medium leading-snug text-black/75 sm:text-xs">
