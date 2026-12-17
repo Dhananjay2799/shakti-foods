@@ -10,8 +10,26 @@ import {
 import {
   sendWholesaleQuoteEmailSafely
 } from "@/lib/wholesale-quote-email";
+import { getAdminStorefront } from "@/lib/admin-storefronts";
 
-const WHOLESALE_STOREFRONT = "ecoware";
+/*
+ * Both stores take wholesale inquiries. Each form on the inquiry page sends
+ * the store it belongs to ("storefront", the admin slug: "shakti-foods" or
+ * "ecoware"); every query below is limited to that store, so a record of
+ * the other store is never changed. Forms without it are Simpli Ecoware
+ * (the only store that had wholesale before).
+ */
+function wholesaleStore(formData) {
+  const store = getAdminStorefront(
+    String(formData.get("storefront") || "ecoware").trim()
+  );
+
+  if (!store) {
+    throw new Error("Unknown store.");
+  }
+
+  return { id: store.id, base: `/admin/${store.slug}` };
+}
 
 const VALID_STATUSES = new Set([
   "new",
@@ -90,6 +108,8 @@ function buildTimestampUpdates(
 export async function updateWholesaleInquiry(
   formData
 ) {
+  const store = wholesaleStore(formData);
+
   await requireAdmin();
 
   const inquiryId =
@@ -145,7 +165,7 @@ export async function updateWholesaleInquiry(
         lost_at
         `)
     .eq("id", inquiryId)
-    .eq("storefront", WHOLESALE_STOREFRONT)
+    .eq("storefront", store.id)
     .maybeSingle();
 
   if (currentInquiryError) {
@@ -185,7 +205,7 @@ export async function updateWholesaleInquiry(
       ...timestampUpdates
     })
     .eq("id", inquiryId)
-    .eq("storefront", WHOLESALE_STOREFRONT);
+    .eq("storefront", store.id);
 
   if (updateError) {
     console.error(
@@ -242,21 +262,23 @@ export async function updateWholesaleInquiry(
   }
 
   revalidatePath(
-    "/admin/ecoware/wholesale"
+    `${store.base}/wholesale`
   );
 
   revalidatePath(
-    `/admin/ecoware/wholesale/${inquiryId}`
+    `${store.base}/wholesale/${inquiryId}`
   );
 
   redirect(
-    `/admin/ecoware/wholesale/${inquiryId}`
+    `${store.base}/wholesale/${inquiryId}`
   );
 }
 
 export async function createWholesaleQuote(
   formData
 ) {
+  const store = wholesaleStore(formData);
+
   await requireAdmin();
 
   const inquiryId =
@@ -423,7 +445,7 @@ export async function createWholesaleQuote(
     )
     .eq(
       "storefront",
-      WHOLESALE_STOREFRONT
+      store.id
     )
     .is(
       "deleted_at",
@@ -471,7 +493,7 @@ export async function createWholesaleQuote(
       phone
     `)
     .eq("id", inquiryId)
-    .eq("storefront", WHOLESALE_STOREFRONT)
+    .eq("storefront", store.id)
     .maybeSingle();
 
   if (inquiryError) {
@@ -514,7 +536,7 @@ export async function createWholesaleQuote(
     .from("wholesale_quotes")
     .insert({
       storefront:
-        WHOLESALE_STOREFRONT,
+        store.id,
 
       inquiry_id:
         inquiry.id,
@@ -622,7 +644,7 @@ export async function createWholesaleQuote(
       .from("wholesale_quotes")
       .delete()
       .eq("id", quote.id)
-      .eq("storefront", WHOLESALE_STOREFRONT);
+      .eq("storefront", store.id);
 
     throw new Error(
       itemError.message ||
@@ -631,17 +653,19 @@ export async function createWholesaleQuote(
   }
 
   revalidatePath(
-    `/admin/ecoware/wholesale/${inquiryId}`
+    `${store.base}/wholesale/${inquiryId}`
   );
 
   redirect(
-    `/admin/ecoware/wholesale/${inquiryId}?quote=${quote.id}`
+    `${store.base}/wholesale/${inquiryId}?quote=${quote.id}`
   );
 }
 
 export async function sendWholesaleQuote(
   formData
 ) {
+  const store = wholesaleStore(formData);
+
   await requireAdmin();
 
   const quoteId =
@@ -689,7 +713,7 @@ export async function sendWholesaleQuote(
     .eq("id", quoteId)
     .eq(
       "storefront",
-      WHOLESALE_STOREFRONT
+      store.id
     )
     .maybeSingle();
 
@@ -707,7 +731,7 @@ export async function sendWholesaleQuote(
     quote.status !== "draft"
   ) {
     redirect(
-      `/admin/ecoware/wholesale/${quote.inquiry_id}`
+      `${store.base}/wholesale/${quote.inquiry_id}`
     );
   }
 
@@ -757,7 +781,7 @@ export async function sendWholesaleQuote(
 
   if (!emailResult.sent) {
     redirect(
-      `/admin/ecoware/wholesale/${quote.inquiry_id}` +
+      `${store.base}/wholesale/${quote.inquiry_id}` +
         `?quoteError=email-send-failed`
     );
   }
@@ -776,7 +800,7 @@ export async function sendWholesaleQuote(
     .eq("id", quote.id)
     .eq(
       "storefront",
-      WHOLESALE_STOREFRONT
+      store.id
     )
     .eq("status", "draft");
 
@@ -801,7 +825,7 @@ export async function sendWholesaleQuote(
     )
     .eq(
       "storefront",
-      WHOLESALE_STOREFRONT
+      store.id
     )
     .maybeSingle();
 
@@ -833,7 +857,7 @@ export async function sendWholesaleQuote(
     )
     .eq(
       "storefront",
-      WHOLESALE_STOREFRONT
+      store.id
     );
 
   if (inquiryUpdateError) {
@@ -844,21 +868,23 @@ export async function sendWholesaleQuote(
   }
 
   revalidatePath(
-    "/admin/ecoware/wholesale"
+    `${store.base}/wholesale`
   );
 
   revalidatePath(
-    `/admin/ecoware/wholesale/${quote.inquiry_id}`
+    `${store.base}/wholesale/${quote.inquiry_id}`
   );
 
   redirect(
-    `/admin/ecoware/wholesale/${quote.inquiry_id}?quoteSent=${quote.id}`
+    `${store.base}/wholesale/${quote.inquiry_id}?quoteSent=${quote.id}`
   );
 }
 
 export async function convertWholesaleQuoteToOrder(
   formData
 ) {
+  const store = wholesaleStore(formData);
+
   await requireAdmin();
 
   const quoteId =
@@ -921,7 +947,7 @@ export async function convertWholesaleQuoteToOrder(
     )
     .eq(
       "storefront",
-      WHOLESALE_STOREFRONT
+      store.id
     )
     .maybeSingle();
 
@@ -944,7 +970,7 @@ export async function convertWholesaleQuoteToOrder(
     quote.converted_order_id
   ) {
     redirect(
-      `/admin/ecoware/orders/${quote.converted_order_id}`
+      `${store.base}/orders/${quote.converted_order_id}`
     );
   }
 
@@ -998,7 +1024,7 @@ export async function convertWholesaleQuoteToOrder(
     )
     .eq(
       "storefront",
-      WHOLESALE_STOREFRONT
+      store.id
     )
     .maybeSingle();
 
@@ -1061,7 +1087,7 @@ export async function convertWholesaleQuoteToOrder(
     .from("orders")
     .insert({
       storefront:
-        WHOLESALE_STOREFRONT,
+        store.id,
 
       payment_provider:
         "wholesale",
@@ -1181,7 +1207,7 @@ export async function convertWholesaleQuoteToOrder(
       )
       .eq(
         "storefront",
-        WHOLESALE_STOREFRONT
+        store.id
       );
 
     throw new Error(
@@ -1218,7 +1244,7 @@ export async function convertWholesaleQuoteToOrder(
     )
     .eq(
       "storefront",
-      WHOLESALE_STOREFRONT
+      store.id
     )
     .eq(
       "status",
@@ -1255,7 +1281,7 @@ export async function convertWholesaleQuoteToOrder(
       )
       .eq(
         "storefront",
-        WHOLESALE_STOREFRONT
+        store.id
       )
       .maybeSingle();
 
@@ -1284,11 +1310,11 @@ export async function convertWholesaleQuoteToOrder(
         )
         .eq(
           "storefront",
-          WHOLESALE_STOREFRONT
+          store.id
         );
 
       redirect(
-        `/admin/ecoware/orders/${latestQuote.converted_order_id}`
+        `${store.base}/orders/${latestQuote.converted_order_id}`
       );
     }
 
@@ -1313,7 +1339,7 @@ export async function convertWholesaleQuoteToOrder(
       )
       .eq(
         "storefront",
-        WHOLESALE_STOREFRONT
+        store.id
       );
 
     throw new Error(
@@ -1323,22 +1349,22 @@ export async function convertWholesaleQuoteToOrder(
   }
 
   revalidatePath(
-    "/admin/ecoware/orders"
+    `${store.base}/orders`
   );
 
   revalidatePath(
-    `/admin/ecoware/orders/${order.id}`
+    `${store.base}/orders/${order.id}`
   );
 
   revalidatePath(
-    "/admin/ecoware/wholesale"
+    `${store.base}/wholesale`
   );
 
   revalidatePath(
-    `/admin/ecoware/wholesale/${quote.inquiry_id}`
+    `${store.base}/wholesale/${quote.inquiry_id}`
   );
 
   redirect(
-    `/admin/ecoware/orders/${order.id}`
+    `${store.base}/orders/${order.id}`
   );
 }

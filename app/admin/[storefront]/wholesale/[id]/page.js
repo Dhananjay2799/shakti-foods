@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createSupabaseAdmin } from "@/lib/supabase-admin";
+import { getAdminStorefront } from "@/lib/admin-storefronts";
 
 import {
   updateWholesaleInquiry,
@@ -131,12 +132,15 @@ export default async function WholesaleInquiryDetailPage({
   const resolvedSearchParams =
     await Promise.resolve(searchParams);
 
-  if (resolvedParams?.storefront !== "ecoware") {
+  // Both stores take wholesale inquiries (Shakti Foods and Simpli Ecoware).
+  const adminStore = getAdminStorefront(resolvedParams?.storefront);
+
+  if (!adminStore) {
     notFound();
   }
 
-  const storefront = "ecoware";
-  const basePath = "/admin/ecoware";
+  const storefront = adminStore.id;
+  const basePath = `/admin/${adminStore.slug}`;
 
   const quoteError =
     resolvedSearchParams?.quoteError ===
@@ -485,6 +489,11 @@ export default async function WholesaleInquiryDetailPage({
                   type="hidden"
                   name="inquiryId"
                   value={inquiry.id}
+                />
+                <input
+                  type="hidden"
+                  name="storefront"
+                  value={adminStore.slug}
                 />
 
                 <div className="grid gap-5 md:grid-cols-2">
@@ -895,6 +904,11 @@ export default async function WholesaleInquiryDetailPage({
                               quote.id
                             }
                           />
+                          <input
+                            type="hidden"
+                            name="storefront"
+                            value={adminStore.slug}
+                          />
 
                           <button
                             type="submit"
@@ -940,6 +954,11 @@ export default async function WholesaleInquiryDetailPage({
                               value={
                                 quote.id
                               }
+                            />
+                            <input
+                              type="hidden"
+                              name="storefront"
+                              value={adminStore.slug}
                             />
 
                             <button
@@ -1160,6 +1179,11 @@ export default async function WholesaleInquiryDetailPage({
               type="hidden"
               name="inquiryId"
               value={inquiry.id}
+            />
+            <input
+              type="hidden"
+              name="storefront"
+              value={adminStore.slug}
             />
 
             <label className="grid gap-2">

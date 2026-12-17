@@ -14,7 +14,7 @@ export default async function LegacyWholesaleInquiryRedirect({ params, searchPar
     table: "wholesale_inquiries",
     column: "id",
     value: recordId,
-    fixedStorefrontId: "ecoware",
+    // The inquiry's own store (Shakti Foods or Simpli Ecoware).
     path: `/wholesale/${encodeURIComponent(recordId)}`,
     searchParams: await Promise.resolve(searchParams || {})
   });
