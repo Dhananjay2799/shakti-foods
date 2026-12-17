@@ -56,7 +56,7 @@ export default function CTASection() {
             </div>
 
             <h2 className="mt-3 font-display text-[clamp(36px,3.3vw,55px)] font-bold leading-[0.98] tracking-[-0.035em] text-[#17120f]">
-              Wholesale for a
+              Wholesale for a{" "}
               <span className="block text-[#E42027]">Bigger Tomorrow</span>
             </h2>
 
@@ -167,7 +167,7 @@ export default function CTASection() {
                 sm:text-[44px]
               "
             >
-              Wholesale for a
+              Wholesale for a{" "}
               <span className="block text-[#c90019]">
                 Bigger Tomorrow
               </span>

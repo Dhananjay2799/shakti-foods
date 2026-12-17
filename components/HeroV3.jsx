@@ -68,21 +68,19 @@ export default function HeroV3() {
             className="
               mt-3
               font-display
-              text-[clamp(34px,8.8vw,47px)]
+              text-[clamp(29px,8vw,44px)]
               font-bold
               leading-[0.96]
               tracking-[-0.045em]
               text-[#15100f]
             "
           >
-            Our Rice
+            Good Food
             <br />
-            change to
+            Brings Us
             <br />
             <span className="text-[#E42027]">
-              Our 
-              <br />
-              Products.
+              Together.
             </span>
           </h1>
 

@@ -233,7 +233,7 @@ export default async function ProductsPage() {
                   lg:text-[72px]
                 "
               >
-                Premium Basmati
+                Premium Basmati{" "}
                 <span className="block">
                   Rice Collection
                 </span>
