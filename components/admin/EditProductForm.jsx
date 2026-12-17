@@ -37,6 +37,7 @@ import {
   moneyValue
 } from "@/components/admin/product-ui";
 import { PRODUCT_EDIT_TABS } from "@/lib/admin-product-tabs";
+import StockStatusSelect, { stockStatusOf } from "@/components/admin/StockStatusSelect";
 
 /*
  * Edit product, in tabs. One form holds every tab (hidden tabs still
@@ -102,11 +103,13 @@ function summarize(values, reserved) {
     price,
     compareAt: compareAt > price ? compareAt : 0,
     available,
-    soldOut: values.soldOut === "on",
+    soldOut: values.stockStatus === "sold_out",
     stockState:
-      values.soldOut === "on" || available === 0
+      values.stockStatus === "sold_out" || available === 0
         ? "out"
-        : available <= threshold ? "low" : "in",
+        : values.stockStatus === "limited"
+          ? "limited"
+          : available <= threshold ? "low" : "in",
     subscriptionOn: values.subscriptionEnabled === "on",
     discount,
     // Same rounding as lib/subscriptions/prepare-subscription.js
@@ -165,6 +168,13 @@ export default function EditProductForm({
 
   const reserved = Math.max(Math.trunc(toNumber(inventory.reserved_quantity)), 0);
 
+  // Available / Limited Stock / Sold Out (see StockStatusSelect).
+  const initialStockStatus = stockStatusOf({
+    isActive: inventory.is_active,
+    limitedStock: inventory.limited_stock === true,
+    productActive: product.status === "active"
+  });
+
   const [tab, setTab] = useState(initialTab);
   const [dirty, setDirty] = useState(false);
   const [values, setValues] = useState(() => ({
@@ -173,6 +183,7 @@ export default function EditProductForm({
     compareAtPrice: moneyValue(product.compare_at_price),
     initialStock: String(inventory.stock_quantity ?? 0),
     lowStockThreshold: String(inventory.low_stock_threshold ?? 5),
+    stockStatus: initialStockStatus,
     subscriptionEnabled: subscriptionSettings.is_enabled ? "on" : undefined,
     subscriptionDiscountPercent: String(subscriptionSettings.discount_percent ?? 10),
     status: product.status || "draft",
@@ -345,6 +356,7 @@ export default function EditProductForm({
       ? <Badge tone="red">Sold Out</Badge>
       : {
           in: <Badge tone="green">In stock</Badge>,
+          limited: <Badge tone="amber">Limited Stock</Badge>,
           low: <Badge tone="amber">Low stock</Badge>,
           out: <Badge tone="red">Out of stock</Badge>
         }[summary.stockState];
@@ -798,20 +810,22 @@ export default function EditProductForm({
             inputMode="numeric"
             defaultValue={inventory.low_stock_threshold ?? 5}
           />
-          {storefront.slug === "shakti-foods" ? (
-            <div className="sm:col-span-3 rounded-xl border border-red-200 bg-red-50/60 p-4">
-              <Check
-                name="soldOut"
-                title="Mark as Sold Out"
-                defaultChecked={product.status === "active" && inventory.is_active === false}
-              />
-              <p className="mt-2 text-xs leading-5 text-red-800/80">
-                Keep this product visible on Shakti Foods, but prevent new purchases.
-                Stock quantities stay unchanged. Uncheck and save to resume sales
-                once stock is available. Existing checkout reservations are not cancelled.
-              </p>
-            </div>
-          ) : null}
+          {/* Available / Limited Stock / Sold Out, both stores. */}
+          <div
+            className={`sm:col-span-3 rounded-xl border p-4 ${
+              values.stockStatus === "sold_out"
+                ? "border-red-200 bg-red-50/60"
+                : values.stockStatus === "limited"
+                  ? "border-amber-200 bg-amber-50/60"
+                  : "border-black/[0.08] bg-black/[0.02]"
+            }`}
+          >
+            <StockStatusSelect
+              defaultValue={initialStockStatus}
+              helpFor={values.stockStatus || initialStockStatus}
+              className="max-w-sm"
+            />
+          </div>
         </Panel>
       </TabPanel>
 

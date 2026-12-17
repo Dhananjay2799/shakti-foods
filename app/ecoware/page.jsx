@@ -569,7 +569,23 @@ export default async function EcowareHomePage() {
 
                       {/* Stock badge */}
                       <div className="absolute right-3 top-3">
-                        {product.inStock ? (
+                        {product.inStock && product.limitedStock ? (
+                          // "Limited Stock" set in admin (still for sale).
+                          <span
+                            className="
+                              rounded-full
+                              bg-[#fff4dc]
+                              px-3
+                              py-1.5
+                              text-[10px]
+                              font-black
+                              text-[#9a5b00]
+                              shadow-sm
+                            "
+                          >
+                            Limited stock
+                          </span>
+                        ) : product.inStock ? (
                           <span
                             className="
                               rounded-full

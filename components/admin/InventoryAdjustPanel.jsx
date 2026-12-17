@@ -1,4 +1,5 @@
 import Link from "next/link";
+import StockStatusSelect, { stockStatusOf } from "@/components/admin/StockStatusSelect";
 import {
   adjustInventory,
   updateInventorySettings
@@ -174,25 +175,15 @@ export default function InventoryAdjustPanel({ item, closeHref, isShaktiFoods = 
           />
         </label>
 
-        <label className="mt-5 flex items-center gap-3 rounded-2xl bg-white px-4 py-4">
-          <input
-            type="checkbox"
-            name="isActive"
-            defaultChecked={item.is_active}
-            className="h-5 w-5"
+        {/* Available / Limited Stock / Sold Out (both stores). */}
+        <div className="mt-5 rounded-2xl bg-white px-4 py-4">
+          <StockStatusSelect
+            defaultValue={stockStatusOf({
+              isActive: item.is_active,
+              limitedStock: item.limited_stock === true
+            })}
           />
-
-          <span className="font-bold text-black">
-            {isShaktiFoods ? "Available for sale (uncheck for Sold Out)" : "Product is active"}
-          </span>
-        </label>
-
-        {isShaktiFoods ? (
-          <p className="mt-2 text-xs text-black/60">
-            Sold Out prevents new checkouts while preserving the recorded stock quantity.
-            Re-enable sales only when inventory is available.
-          </p>
-        ) : null}
+        </div>
 
         <button
           type="submit"

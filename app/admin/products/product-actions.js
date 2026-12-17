@@ -1048,12 +1048,16 @@ export async function updateProduct(
 
   assertProductStore(existingProduct, formData);
 
-  // Keep an active Shakti Foods product visible while preventing checkout.
-  // Inventory stays untouched; the existing inventory availability flag is
-  // already enforced by the checkout API and storefront product data.
+  // Stock status on the store (both stores): Available, Limited Stock or
+  // Sold Out. Sold Out keeps an active product visible while preventing
+  // checkout (inventory availability flag, enforced by the checkout API and
+  // the storefront data); stock quantities stay untouched. Limited Stock
+  // only adds a label on the store. "soldOut" is the older checkbox.
+  const stockStatus = String(formData.get("stockStatus") || "");
   const isSoldOut =
-    existingProduct.storefront === "shakti_foods" &&
+    stockStatus === "sold_out" ||
     formData.get("soldOut") === "on";
+  const hasStockStatus = formData.has("stockStatus");
 
   await assertIdentifiersAvailable({
     supabase,
@@ -1107,7 +1111,12 @@ export async function updateProduct(
         inventoryData.low_stock_threshold,
 
       is_active:
-        productData.is_active && !isSoldOut
+        productData.is_active && !isSoldOut,
+
+      // Only when the form has the field (other forms leave it alone).
+      ...(hasStockStatus
+        ? { limited_stock: stockStatus === "limited" }
+        : {})
     })
     .eq(
       "product_id",

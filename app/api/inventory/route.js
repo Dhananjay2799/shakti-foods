@@ -34,7 +34,7 @@ export async function GET(request) {
     const { data, error } = await supabase
       .from("inventory")
       .select(
-        "product_id, product_name, stock_quantity, reserved_quantity, low_stock_threshold, is_active"
+        "product_id, product_name, stock_quantity, reserved_quantity, low_stock_threshold, is_active, limited_stock"
       )
       .eq("storefront", storefront)
       .order("product_name");
