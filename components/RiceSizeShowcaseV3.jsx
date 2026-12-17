@@ -59,7 +59,7 @@ function ShowcasePrice({ product, className = "", size = "text-[18px]" }) {
 function LimitedStockTag({ className = "" }) {
   return (
     <span
-      className={`flex w-fit items-center rounded-full bg-[#fff1d6] px-2 py-0.5 text-[10px] font-bold text-[#a15c00] ${className}`}
+      className={`flex w-fit items-center rounded-full bg-[#fff1d6] px-2.5 py-1 text-[11px] font-bold text-[#a15c00] shadow-sm ring-1 ring-[#f3d49a] ${className}`}
     >
       Limited Stock
     </span>
@@ -179,6 +179,7 @@ function RiceProductCard({
         delay: index * 0.06
       }}
       className="
+        relative
         flex
         h-full
         flex-col
@@ -191,6 +192,11 @@ function RiceProductCard({
         shadow-[0_2px_10px_rgba(0,0,0,0.04)]
       "
     >
+      {/* "Limited Stock" set in admin: top-right corner of the card. */}
+      {isLimitedStock ? (
+        <LimitedStockTag className="absolute right-2.5 top-2.5 z-10" />
+      ) : null}
+
       {/* PRODUCT IMAGE */}
       <Link
         href={`/products/${product.slug}`}
@@ -263,7 +269,6 @@ function RiceProductCard({
         </p>
 
         <div className="mt-auto pt-3">
-          {isLimitedStock ? <LimitedStockTag className="mb-1.5" /> : null}
           <ShowcasePrice product={product} size="text-[18px]" />
 
           <button
@@ -373,6 +378,7 @@ function MobileProductCard({
         duration: 0.25
       }}
       className="
+        relative
         mx-auto
         w-full
         max-w-[315px]
@@ -388,6 +394,11 @@ function MobileProductCard({
         shadow-[0_3px_14px_rgba(0,0,0,0.05)]
       "
     >
+      {/* "Limited Stock" set in admin: top-right corner of the card. */}
+      {isLimitedStock ? (
+        <LimitedStockTag className="absolute right-3 top-3 z-10" />
+      ) : null}
+
       {/* PRODUCT IMAGE */}
       <Link
         href={`/products/${product.slug}`}
@@ -449,11 +460,9 @@ function MobileProductCard({
           {getProductDescription(product)}
         </p>
 
-        {isLimitedStock ? <LimitedStockTag className="mx-auto mt-2" /> : null}
-
         <ShowcasePrice
           product={product}
-          className={isLimitedStock ? "mt-1.5" : "mt-3"}
+          className="mt-3"
           size="text-[20px]"
         />
       </div>
