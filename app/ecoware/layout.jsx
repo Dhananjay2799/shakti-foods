@@ -319,7 +319,7 @@ export default function EcowareLayout({ children }) {
                       className="object-contain p-[2px]"
                     />
                   </span>
-                  <span>Shakti Foods: premium Basmati rice</span>
+                  <span>Shakti Foods: Premium Basmati Rice</span>
                   <span aria-hidden="true">→</span>
                 </a>
               </div>

@@ -41,7 +41,7 @@ export default function EcowareHelpBand({ contact }) {
             className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 text-sm font-bold text-white shadow-[0_8px_22px_rgba(37,211,102,0.22)] transition hover:bg-[#20bd5a]"
           >
             <MessageCircle size={18} aria-hidden="true" />
-            Chat on WhatsApp
+            WhatsApp
           </a>
 
           <a

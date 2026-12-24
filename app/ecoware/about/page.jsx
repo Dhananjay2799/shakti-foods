@@ -225,7 +225,7 @@ export default function EcowareAboutPage() {
                 className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 text-sm font-black text-white transition hover:bg-[#20bd5a]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Chat on WhatsApp
+                WhatsApp
               </a>
 
               <Link
