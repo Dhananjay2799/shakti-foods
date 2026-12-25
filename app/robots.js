@@ -1,6 +1,9 @@
 import { headers } from "next/headers";
 import { site } from "@/lib/site";
-import { getEcowareHostname } from "@/lib/storefront-hosts";
+import {
+  getEcowareHostname,
+  getEcowarePrimaryHostname
+} from "@/lib/storefront-hosts";
 
 export default function robots() {
   // Simpli Ecoware points crawlers at its own sitemap; Shakti Foods is unchanged.
@@ -9,7 +12,7 @@ export default function robots() {
   if (ecowareHostname) {
     return {
       rules: { userAgent: "*", allow: "/" },
-      sitemap: `https://${ecowareHostname}/sitemap.xml`
+      sitemap: `https://${getEcowarePrimaryHostname() || ecowareHostname}/sitemap.xml`
     };
   }
 

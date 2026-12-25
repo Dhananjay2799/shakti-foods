@@ -2,7 +2,10 @@ import { headers } from "next/headers";
 import { products } from "@/lib/data";
 import { site } from "@/lib/site";
 import { ECOWARE_SHOW_RETURNS } from "@/lib/policy-nav";
-import { getEcowareHostname } from "@/lib/storefront-hosts";
+import {
+  getEcowareHostname,
+  getEcowarePrimaryHostname
+} from "@/lib/storefront-hosts";
 import {
   ECOWARE_STOREFRONT,
   getStorefrontPath
@@ -120,7 +123,7 @@ export default async function sitemap() {
   const ecowareHostname = getEcowareHostname(headers().get("host"));
 
   if (ecowareHostname) {
-    return ecowareSitemap(ecowareHostname);
+    return ecowareSitemap(getEcowarePrimaryHostname() || ecowareHostname);
   }
 
   return shaktiSitemap();

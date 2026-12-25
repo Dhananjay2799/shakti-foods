@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
-import { getShaktiLegacyRedirectUrl } from "@/lib/storefront-hosts";
+import {
+  getEcowareAliasRedirectUrl,
+  getShaktiLegacyRedirectUrl
+} from "@/lib/storefront-hosts";
 import {
   ECOWARE_STOREFRONT,
   getStorefrontPageUrl
@@ -150,6 +153,24 @@ export async function middleware(request) {
 
     return NextResponse.redirect(
       legacyRedirectUrl,
+      keepsMethod ? 308 : 301
+    );
+  }
+
+  // simpliecoware.vercel.app and www.simpliecoware.com → the same page on
+  // the main Ecoware address (NEXT_PUBLIC_ECOWARE_URL), once it is set.
+  const ecowareAliasRedirectUrl = getEcowareAliasRedirectUrl({
+    hostHeader: request.headers.get("host"),
+    pathname,
+    search
+  });
+
+  if (ecowareAliasRedirectUrl) {
+    const keepsMethod =
+      request.method !== "GET" && request.method !== "HEAD";
+
+    return NextResponse.redirect(
+      ecowareAliasRedirectUrl,
       keepsMethod ? 308 : 301
     );
   }
