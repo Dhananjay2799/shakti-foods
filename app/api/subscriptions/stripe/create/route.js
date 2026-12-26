@@ -1,5 +1,8 @@
 import Stripe from "stripe";
-import { createStoreCheckoutSession } from "@/lib/stripe-storefront";
+import {
+  createStoreCheckoutSession,
+  getLiveStripeSecretKey
+} from "@/lib/stripe-storefront";
 import { NextResponse } from "next/server";
 
 import {
@@ -32,8 +35,9 @@ export async function POST(request) {
   }
 
   try {
+    // Live account (shared by both stores), never the sandbox.
     const stripeSecretKey =
-      process.env.STRIPE_SECRET_KEY;
+      getLiveStripeSecretKey();
 
     if (!stripeSecretKey) {
       return NextResponse.json(

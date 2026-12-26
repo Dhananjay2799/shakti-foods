@@ -66,7 +66,7 @@ export async function POST(request) {
         account.webhookSecret
       );
       stripe = client;
-      sourceAccount = account.storefront;
+      sourceAccount = account;
       break;
     } catch {
       // An event from the other configured Stripe account is expected.
@@ -80,15 +80,15 @@ export async function POST(request) {
     );
   }
 
-  // A newly issued Shakti key must never fulfill a different storefront.
-  // Legacy Stripe remains valid for old Shakti sessions and Ecoware.
+  // The live account takes payments for both stores; it must never fulfil
+  // anything else. The sandbox stays valid for objects created there before.
   const eventStorefront = String(
     event.data?.object?.metadata?.storefront || ""
   ).trim();
   if (
-    sourceAccount === "shakti_foods" &&
+    sourceAccount.storefronts &&
     eventStorefront &&
-    eventStorefront !== "shakti_foods"
+    !sourceAccount.storefronts.includes(eventStorefront)
   ) {
     return NextResponse.json(
       { message: "Stripe event storefront mismatch." },
