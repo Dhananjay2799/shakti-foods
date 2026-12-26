@@ -1,0 +1,84 @@
+* { box-sizing: border-box }
+:root { --art:url("assets/art.webp"); --navy:#003456; --gold:#ffc32a; --ink:#02172c; scroll-behavior:smooth }
+body,h1,h2,h3,p { margin:0 }
+body { font-family:Arial,Helvetica,sans-serif; color:var(--ink); background:white }
+button,a { font:inherit; color:inherit; cursor:pointer; text-decoration:none }
+button { padding:0; background:none; border:none }
+:focus-visible { outline:3px solid #ec9000; outline-offset:4px }
+header,nav,.gold { display:flex; align-items:center }
+header { height:5.53vw; background:var(--navy); color:white; justify-content:space-between; padding:0 2.28vw 0 4.55vw; position:relative; z-index:2 }
+.logo { display:block; width:15vw; filter:url(#wordmark) }
+nav { gap:3.37vw; font-size:1.55vw; letter-spacing:-.025em }
+nav a,nav button:not(.gold) { position:relative }
+nav a::after,nav button:not(.gold)::after { content:""; position:absolute; bottom:-.65vw; height:3px; left:0; right:0; background:var(--gold); transform:scaleX(0); transition:transform .2s }
+nav :is([aria-current],a:hover,button:hover)::after { transform:scaleX(1) }
+.menu { display:none }
+.gold { width:fit-content; justify-content:center; color:#002748; background:linear-gradient(110deg,#ffcb39,#ffbd24); border-radius:.62vw; font-weight:bold; letter-spacing:-.035em; transition:filter .2s }
+.gold:hover { filter:brightness(1.08) }
+nav .gold { width:10.64vw; height:2.93vw; font-size:1.43vw; margin-left:-.5vw }
+/* Shared 1536 × 1024 photographic sheet. The hero spans rows 85–512. */
+.hero { height:27.8vw; padding:4.03vw 0 0 5.24vw; color:white; background:linear-gradient(90deg,#00375b88,transparent 48%),var(--art) center -5.55vw/100% auto no-repeat,#001d35 }
+h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; letter-spacing:-.042em }
+h1 { font-size:6.04vw; line-height:.91; -webkit-text-stroke:.016em; width:fit-content; transform:scaleX(1.07); transform-origin:left }
+em { color:var(--gold); font-size:1.05em }
+.hero p { font-size:1.77vw; line-height:1.14; margin:.18vw 0 1.8vw; letter-spacing:-.023em }
+.hero .gold { width:19.4vw; height:3.64vw; font-size:1.72vw; margin-left:.1vw }
+#brands { padding:0 1.56vw 1.5vw }
+#brands h2 { display:flex; justify-content:center; align-items:center; height:6.9vw; font-size:3.95vw; gap:1.55vw; letter-spacing:-.032em; -webkit-text-stroke:.012em }
+#brands h2::before,#brands h2::after { content:""; width:5.5vw; height:3px; background:#ffb500 }
+.cards { display:grid; grid-template-columns:717fr 755fr; gap:1vw }
+/* Percentage positions isolate each product photograph without scaling the text. */
+article { position:relative; height:24.87vw; border-radius:1.55vw; background-image:var(--art); background-repeat:no-repeat; background-size:214.23% 268.06%; background-position:2.93% 96.26%; container-type:inline-size }
+.ware { background-size:203.44% 268.06%; background-position:96.8% 96.26% }
+article > * { position:absolute; left:4.7%; white-space:nowrap }
+article img { top:8.7%; width:25%; height:36%; object-fit:contain; left:5% }
+.ware img { width:27%; left:3.6%; top:9.6% }
+h3 { top:50%; font-size:5.88cqw; line-height:1.13; -webkit-text-stroke:.012em }
+.ware h3 { font-size:5.64cqw }
+article p { top:65%; font-size:3.22cqw; letter-spacing:-.025em }
+.ware p { font-size:3.08cqw }
+article a { top:77.5%; font-size:3.38cqw; color:#c5090a; border-bottom:2px solid; padding-bottom:.18em; letter-spacing:-.03em; font-weight:600 }
+.ware a { color:#106011; font-size:3.22cqw }
+article a:hover { color:#003456 }
+dialog { width:min(92%,480px); border:none; padding:32px; border-radius:18px; color:var(--ink); box-shadow:0 14px 60px #0003 }
+dialog::backdrop { background:#001933ab }
+dialog form { float:right; font-size:30px }
+dialog h2 { font-size:36px }
+dialog p { margin:18px 0; line-height:1.6 }
+dialog a { display:block; color:#004d77; text-decoration:underline; overflow-wrap:anywhere; line-height:2 }
+dialog .gold { padding:13px 22px; border-radius:8px }
+@media(max-width:960px){
+  header { height:68px; padding:0 5% }
+  .logo { width:172px }
+  nav { font-size:16px; gap:3vw }
+  nav .gold { width:auto; height:auto; padding:10px 15px; font-size:16px }
+  .hero { height:auto; padding:40px 5%; background-size:cover,auto 760px; background-position:center,60% -64px; background-image:linear-gradient(90deg,#001e39 0%,#001e39bc 38%,transparent 78%),var(--art) }
+  h1 { font-size:60px }
+  .hero p { font-size:18px; margin:12px 0 20px }
+  .hero .gold { width:200px; height:44px; font-size:18px; border-radius:8px }
+  #brands h2 { font-size:40px; height:84px }
+  .cards { grid-template-columns:1fr; gap:16px; max-width:710px; margin:auto }
+  article { height:auto; aspect-ratio:717/382; border-radius:3.4cqw }
+  .ware { aspect-ratio:755/382 }
+}
+@media(max-width:680px){
+  .menu { display:flex; padding:8px }
+  nav { display:none; position:absolute; top:100%; left:0; width:100%; background:var(--navy); flex-direction:column; padding:20px 0 30px; gap:25px }
+  nav.open { display:flex }
+  .hero { background:linear-gradient(90deg,#001c34f7,#001c34a8 48%,transparent 95%),var(--art) 73% -76px/1364px auto no-repeat,#001c34; padding:50px 5%; min-height:366px }
+  h1 { font-size:clamp(45px,12.5vw,66px); line-height:1 }
+  .hero p { font-size:17px; max-width:min(78%,310px); line-height:1.3; text-wrap:pretty; margin:14px 0 22px }
+  .desktop { display:none }
+  .hero .gold { width:184px; font-size:17px }
+  #brands { padding:0 3.2% 20px }
+  #brands h2 { height:76px; font-size:36px; gap:14px }
+  #brands h2::before,#brands h2::after { width:11vw; height:2px }
+  article { aspect-ratio:1.64; border-radius:15px }
+  article img { width:29%; left:4%; top:6% }
+  .ware img { width:32%; top:6% }
+  h3,.ware h3 { font-size:6.15cqw; top:46% }
+  article p,.ware p { font-size:3.62cqw; top:61% }
+  article a,.ware a { font-size:4.1cqw; padding:2.3cqw 0; top:70%; border:0; text-decoration:underline; text-underline-offset:4px }
+}
+@media(prefers-reduced-motion:reduce){ :root { scroll-behavior:auto } }
+

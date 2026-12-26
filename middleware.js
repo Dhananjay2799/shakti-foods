@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import {
   getEcowareAliasRedirectUrl,
-  getShaktiLegacyRedirectUrl
+  getShaktiLegacyRedirectUrl,
+  isCompanyHostname
 } from "@/lib/storefront-hosts";
 import {
   ECOWARE_STOREFRONT,
@@ -135,8 +136,62 @@ function ecowarePathRequestedOnShakti(hostname, pathname) {
   return ECOWARE_ONLY_PATHS.has(pathname) ? pathname : null;
 }
 
+
+/*
+ * united5investment.com: the parent company's one-page site, static files in
+ * public/united5/. Its page uses relative links (styles.css, assets/...), so
+ * "/" and those files are mapped to /united5/... Every other address on that
+ * domain (store pages, /admin, /api) goes to its home page, so the stores are
+ * never shown under the company domain. favicon.ico, robots.txt and
+ * sitemap.xml are mapped in next.config.mjs (the middleware does not see them).
+ */
+const COMPANY_SITE_FILES = new Set([
+  "/styles.css",
+  "/main.js",
+  "/og.jpg",
+  "/apple-touch-icon.png"
+]);
+
+function companySiteResponse(request) {
+  const { pathname } = request.nextUrl;
+  const host = (request.headers.get("host") || "").split(":")[0].toLowerCase();
+
+  if (host.startsWith("www.")) {
+    return NextResponse.redirect(
+      `https://${host.slice(4)}${pathname}${request.nextUrl.search}`,
+      301
+    );
+  }
+
+  if (pathname === "/" || pathname === "/index.html") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/united5/index.html";
+    return NextResponse.rewrite(url);
+  }
+
+  if (
+    COMPANY_SITE_FILES.has(pathname) ||
+    (pathname.startsWith("/assets/") && !pathname.includes(".."))
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/united5${pathname}`;
+    return NextResponse.rewrite(url);
+  }
+
+  if (pathname.startsWith("/united5/")) {
+    return NextResponse.next();
+  }
+
+  return NextResponse.redirect(`https://${host}/`, 301);
+}
+
 export async function middleware(request) {
   const { pathname, search } = request.nextUrl;
+
+  // united5investment.com: the parent company's own site, nothing else.
+  if (isCompanyHostname(request.headers.get("host"))) {
+    return companySiteResponse(request);
+  }
 
   // shakti-foods.com and www.shakti-foods.com → the same page on
   // shaktifoodsus.com. Google's Change of Address tool checks for 301s;
