@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import { createStoreCheckoutSession } from "@/lib/stripe-storefront";
 import { NextResponse } from "next/server";
 
 import {
@@ -241,8 +242,11 @@ export async function POST(request) {
     let session;
 
     try {
+      // Subscribe & Save is a Shakti Foods offer.
       session =
-        await stripe.checkout.sessions.create(
+        await createStoreCheckoutSession(
+          stripe,
+          "shakti_foods",
           {
             mode:
               "subscription",

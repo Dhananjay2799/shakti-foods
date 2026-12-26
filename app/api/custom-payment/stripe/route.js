@@ -1,7 +1,10 @@
 import Stripe from "stripe";
 import { NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase-admin";
-import { stripeKeyForStorefront } from "@/lib/stripe-storefront";
+import {
+  createStoreCheckoutSession,
+  stripeKeyForStorefront
+} from "@/lib/stripe-storefront";
 import { getStorefrontPageUrl } from "@/lib/storefront-config";
 import {
   CUSTOM_PAYMENT_ORDER_TYPE,
@@ -104,7 +107,9 @@ export async function POST(request) {
           })
         : null;
 
-    const session = await stripe.checkout.sessions.create(
+    const session = await createStoreCheckoutSession(
+      stripe,
+      payment.storefront,
       {
         mode: "payment",
         // Without an email, Stripe asks for one on its page.
