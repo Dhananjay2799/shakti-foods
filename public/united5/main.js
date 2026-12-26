@@ -32,3 +32,5 @@ function highlight() {
 }
 window.addEventListener('hashchange', highlight);
 highlight();
+const year = document.getElementById('year');
+if (year) year.textContent = new Date().getFullYear();
