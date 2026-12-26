@@ -31,8 +31,9 @@ em { color:var(--gold); font-size:1.05em }
 article { position:relative; height:24.87vw; border-radius:1.55vw; background-image:var(--art); background-repeat:no-repeat; background-size:214.23% 268.06%; background-position:2.93% 96.26%; container-type:inline-size }
 .ware { background-size:203.44% 268.06%; background-position:96.8% 96.26% }
 article > * { position:absolute; left:4.7%; white-space:nowrap }
-article img { top:8.7%; width:25%; height:36%; object-fit:contain; left:5% }
-.ware img { width:27%; left:3.6%; top:9.6% }
+/* Logo files are trimmed to the artwork, so a shared left edge lines the logo up with the heading and text below it. */
+article img { top:8.7%; left:4.7%; width:19.3%; height:auto }
+.ware img { width:21.7%; top:10.2% }
 h3 { top:50%; font-size:5.88cqw; line-height:1.13; -webkit-text-stroke:.012em }
 .ware h3 { font-size:5.64cqw }
 article p { top:65%; font-size:3.22cqw; letter-spacing:-.025em }
@@ -40,6 +41,13 @@ article p { top:65%; font-size:3.22cqw; letter-spacing:-.025em }
 article a { top:77.5%; font-size:3.38cqw; color:#c5090a; border-bottom:2px solid; padding-bottom:.18em; letter-spacing:-.03em; font-weight:600 }
 .ware a { color:#106011; font-size:3.22cqw }
 article a:hover { color:#003456 }
+/* Footer: the logo on blue with a large, faint pentagon behind it. */
+.site-footer { position:relative; overflow:hidden; isolation:isolate; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(20px,2.4vw,34px); min-height:clamp(270px,29.7vw,428px); padding:clamp(40px,5vw,64px) 5% 22px; background:#004575; color:#a7c0d6 }
+/* The pentagon is placed relative to the logo (as in the design): 1.44x its width, centred a little left of it. */
+.footer-brand { position:relative; z-index:0 }
+.footer-brand::before { content:""; position:absolute; z-index:-1; left:14%; top:53%; width:144%; aspect-ratio:1; transform:translate(-50%,-50%); background:url("assets/footer-mark.webp") center/contain no-repeat; opacity:.09; pointer-events:none }
+.footer-logo { display:block; width:clamp(230px,27vw,390px); height:auto; filter:url(#wordmark) }
+.footer-legal { font-size:13px; letter-spacing:.01em; text-align:center }
 dialog { width:min(92%,480px); border:none; padding:32px; border-radius:18px; color:var(--ink); box-shadow:0 14px 60px #0003 }
 dialog::backdrop { background:#001933ab }
 dialog form { float:right; font-size:30px }
@@ -73,9 +81,12 @@ dialog .gold { padding:13px 22px; border-radius:8px }
   #brands { padding:0 3.2% 20px }
   #brands h2 { height:76px; font-size:36px; gap:14px }
   #brands h2::before,#brands h2::after { width:11vw; height:2px }
+  /* Phone cards are taller (1.64:1), so they get their own art at true proportions instead of a stretched sprite. */
   article { aspect-ratio:1.64; border-radius:15px }
-  article img { width:29%; left:4%; top:6% }
-  .ware img { width:32%; top:6% }
+  .rice,.ware { background-image:url("assets/card-shakti-m.webp"); background-size:cover; background-position:center }
+  .ware { aspect-ratio:1.64; background-image:url("assets/card-ecoware-m.webp") }
+  article img { width:22%; top:6% }
+  .ware img { width:25.7%; top:6.9% }
   h3,.ware h3 { font-size:6.15cqw; top:46% }
   article p,.ware p { font-size:3.62cqw; top:61% }
   article a,.ware a { font-size:4.1cqw; padding:2.3cqw 0; top:70%; border:0; text-decoration:underline; text-underline-offset:4px }
