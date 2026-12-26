@@ -152,6 +152,7 @@ export async function updateWholesaleInquiry(
     .from("wholesale_inquiries")
     .select(`
         id,
+        storefront,
         status,
         customer_name,
         business_name,
@@ -239,6 +240,9 @@ export async function updateWholesaleInquiry(
         inquiry: {
           id:
             currentInquiry.id,
+
+          storefront:
+            currentInquiry.storefront,
 
           status,
 
