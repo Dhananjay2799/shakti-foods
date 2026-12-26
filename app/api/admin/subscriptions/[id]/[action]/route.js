@@ -1,5 +1,5 @@
 
-import Stripe from "stripe";
+import { isStripeNotFound, stripeClientsLiveFirst } from "@/lib/stripe-storefront";
 import { NextResponse } from "next/server";
 import { requireApiAdmin } from "@/lib/require-api-admin";
 
@@ -176,10 +176,12 @@ export async function POST(request, { params }) {
 
     // Stripe subscription management
     if (provider === "stripe") {
-      const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+      // New subscriptions are in the live account; older ones may be in
+      // the Stripe sandbox. Try live first, then the sandbox.
+      const stripeClients = stripeClientsLiveFirst();
 
-      if (!stripeSecretKey) {
-        throw new Error("STRIPE_SECRET_KEY is not configured.");
+      if (!stripeClients.length) {
+        throw new Error("Stripe is not configured.");
       }
 
       const stripeSubscriptionId = String(
@@ -190,10 +192,22 @@ export async function POST(request, { params }) {
         throw new Error("Stripe subscription ID is missing.");
       }
 
-      const stripe = new Stripe(stripeSecretKey);
-
       if (action === "cancel") {
-        await stripe.subscriptions.cancel(stripeSubscriptionId);
+        let canceled = false;
+
+        for (const stripe of stripeClients) {
+          try {
+            await stripe.subscriptions.cancel(stripeSubscriptionId);
+            canceled = true;
+            break;
+          } catch (error) {
+            if (!isStripeNotFound(error)) throw error;
+          }
+        }
+
+        if (!canceled) {
+          throw new Error("Stripe subscription was not found.");
+        }
 
         await updateSubscriptionStatus(
           supabase,
