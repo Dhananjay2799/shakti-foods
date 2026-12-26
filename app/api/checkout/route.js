@@ -4,7 +4,10 @@ import {
   readAdjustmentRequest
 } from "@/lib/checkout-adjustment-server";
 import { DELIVERY_PICKUP } from "@/lib/delivery";
-import { stripeKeyForStorefront } from "@/lib/stripe-storefront";
+import {
+  createStoreCheckoutSession,
+  stripeKeyForStorefront
+} from "@/lib/stripe-storefront";
 import { NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase-admin";
 import {
@@ -255,7 +258,9 @@ export async function POST(request) {
 
     try {
       session =
-        await stripe.checkout.sessions.create(
+        await createStoreCheckoutSession(
+          stripe,
+          storefront,
           {
             mode: "payment",
 
