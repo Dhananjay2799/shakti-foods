@@ -6,6 +6,7 @@ import {
 } from "@/lib/storefront-products";
 import { displayTitle, packSummary } from "@/lib/ecoware-product-text";
 import EcowareShopByUse from "@/components/ecoware/EcowareShopByUse";
+import { ecowareOrganizationJsonLd, jsonLdText } from "@/lib/ecoware-structured-data";
 
 // Its own title: as the root page of this folder it would otherwise get the
 // Shakti Foods title template ("Simpli Ecoware | Shakti Foods").
@@ -158,6 +159,12 @@ export default async function EcowareHomePage() {
 
   return (
     <main className="overflow-hidden bg-[#f8f5ed]">
+      {/* Who the store is, for Google (schema.org Organization + WebSite). */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdText(ecowareOrganizationJsonLd()) }}
+      />
+
 
       {/* =========================================================
           HERO

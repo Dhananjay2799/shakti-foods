@@ -12,6 +12,7 @@ import EcowareBuyBox from "@/components/ecoware/EcowareBuyBox";
 import EcowareVolumePricing from "@/components/ecoware/EcowareVolumePricing";
 import EcowareShippingInfo from "@/components/ecoware/EcowareShippingInfo";
 import { displayTitle, packSummary, pieceName, piecesPerPack } from "@/lib/ecoware-product-text";
+import { ecowareProductJsonLd, jsonLdText } from "@/lib/ecoware-structured-data";
 
 /*
  * Product sections shared with Shakti Foods product pages. They are rendered
@@ -454,8 +455,25 @@ export default async function EcowareProductPage({ params }) {
 
   const primaryImage = galleryImages[0] || "";
 
+  // Price, stock, pack size, shipping and reviews for Google (schema.org).
+  const productJsonLd = ecowareProductJsonLd({
+    product,
+    description: productMetaDescription(product),
+    category,
+    images: galleryImages,
+    packCount,
+    inStock,
+    limitedStock,
+    reviews
+  });
+
   return (
     <main className="min-h-screen bg-[#f9f5ec] text-black">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdText(productJsonLd) }}
+      />
+
       {/* =====================================================
           PRODUCT HERO
           Same width as the header bar (920 px). The header floats
