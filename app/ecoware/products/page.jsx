@@ -5,7 +5,11 @@ import {
   getStorefrontCategories,
   PUBLIC_STOREFRONTS
 } from "@/lib/storefront-products";
-import { displayTitle, packSummary } from "@/lib/ecoware-product-text";
+import { displayTitle, packSummary, piecesPerPack } from "@/lib/ecoware-product-text";
+import { commerce } from "@/lib/commerce";
+import { PICKUP_LOCATION } from "@/lib/delivery";
+import { SHIP_WITHIN_BUSINESS_DAYS } from "@/lib/store-policies";
+import { ecowareProductListJsonLd, jsonLdText } from "@/lib/ecoware-structured-data";
 
 /* =====================================================
    PRICE
@@ -22,6 +26,25 @@ function formatPrice(value) {
     style: "currency",
     currency: "USD"
   }).format(amount);
+}
+
+/* "25 or 50", "50", "12, 25 or 50": the pack sizes on sale right now. */
+function packSizesText(products) {
+  const sizes = [
+    ...new Set(
+      (products || [])
+        .map((product) => piecesPerPack(product))
+        .filter((count) => Number(count) > 0)
+    )
+  ].sort((a, b) => a - b);
+
+  if (!sizes.length) {
+    return null;
+  }
+
+  return sizes.length === 1
+    ? String(sizes[0])
+    : `${sizes.slice(0, -1).join(", ")} or ${sizes[sizes.length - 1]}`;
 }
 
 /* =====================================================
@@ -64,8 +87,16 @@ export default async function EcowareProductsPage({ searchParams }) {
       )
     : products;
 
+  const packSizes = packSizesText(products);
+  const freeShippingOver = `$${Math.round(commerce.shipping.freeAboveCents / 100)}`;
+
   return (
     <main className="bg-[#f8f6ef]">
+      {/* The product list, for Google (schema.org ItemList). */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdText(ecowareProductListJsonLd(products)) }}
+      />
 
       {/* =================================================
           PAGE HEADER
@@ -563,6 +594,52 @@ export default async function EcowareProductsPage({ searchParams }) {
               </Link>
             </div>
           )}
+        </div>
+      </section>
+
+      {/* =================================================
+          ABOUT THE RANGE
+          A short, plain description of what we sell and how it ships,
+          for shoppers comparing options (and for search engines).
+          Pack sizes, shipping and pickup come from the same settings as
+          the cart and checkout.
+      ================================================= */}
+
+      <section className="border-t border-black/10 bg-[#f8f6ef]">
+        <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-14 lg:px-12 lg:py-16">
+          <div className="max-w-[760px]">
+            <h2 className="text-[26px] font-black leading-[1.1] tracking-[-0.03em] text-black sm:text-[32px]">
+              Compostable tableware made from sugarcane
+            </h2>
+
+            <p className="mt-4 text-[15px] leading-[1.7] text-black/65 sm:text-[16px]">
+              Simpli Ecoware plates, bowls, meal trays and food boxes are made
+              from sugarcane bagasse, the plant fiber left over after sugarcane
+              is pressed for juice. They are sturdy enough for hot and cold
+              meals, microwave and freezer safe, resist oil and grease, and are
+              compostable &mdash; a practical swap for plastic and foam
+              disposables at home, in restaurants and at events.
+            </p>
+
+            <p className="mt-4 text-[15px] leading-[1.7] text-black/65 sm:text-[16px]">
+              {packSizes ? `Every product comes in packs of ${packSizes} pieces. ` : ""}
+              We ship across the US within {SHIP_WITHIN_BUSINESS_DAYS} business days,
+              free on orders over {freeShippingOver}, and offer free local pickup in{" "}
+              {PICKUP_LOCATION}. Restaurants, caterers and event planners can{" "}
+              <Link href="/sample-requests" className="font-semibold text-black underline underline-offset-2">
+                request free samples
+              </Link>{" "}
+              or{" "}
+              <Link href="/wholesale/quote" className="font-semibold text-black underline underline-offset-2">
+                get a wholesale quote
+              </Link>{" "}
+              for larger orders. See{" "}
+              <Link href="/shipping" className="font-semibold text-black underline underline-offset-2">
+                shipping details
+              </Link>
+              .
+            </p>
+          </div>
         </div>
       </section>
     </main>
